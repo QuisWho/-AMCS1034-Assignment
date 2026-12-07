@@ -1,73 +1,36 @@
-<<<<<<< HEAD
+#ChatGPT,Claude,Gemini teaching
 
 import tkinter as tk #import library from outside
 
 
-class LaundryApp(tk.Tk):# Create a Class with parameter was tkinter.Tk
+class LaundryApp(tk.Tk):# Create a Class with parameter was tkinter.Tk . seem is inheritance
 
     def __init__(self): #define __init__ with parameter is self
-        super().__init__() #I don't know, what is super, init is function the code we define just now
+        super().__init__() 
+        #superclass,直接找到父类; and ____Dunder, special method. which is work directly without call function name. init是初始化
 
         # Window settings
-        self.title("Laundry Service Assistant")#self... I guess it was tkinter thing but I don't know.
+        self.title("Laundry Service Assistant")
         self.geometry("900x600")
         self.resizable(False, False)
 
         # Main heading
         self.title_label = tk.Label( #set self title name to tkinter.label function
-            self,# I don't know
+            self,
             text="Laundry Service Assistant", # set  title text
-            font=("Arial", 22, "bold") #with what format
+            font=("Arial", 22, "bold") #就...字体
         )
-        self.title_label.pack(pady=30)#pady is size If i am not wrong memory
+        self.title_label.pack(pady=30)#pady is size, I mean vertical interval
 
         # Welcome message
         self.welcome_label = tk.Label(#create welcome label with use tkinter label function
             self,
             text="Welcome to the Laundry Management System",
-            font=("Arial", 14)
+            font=("Arial", 14) 
         )
-        self.welcome_label.pack(pady=10)
+        self.welcome_label.pack(pady=10)# pack to make that alllll to one.
 
 
-if __name__ == "__main__":# I don't know, what is __ mean
+if __name__ == "__main__":# __name__ 实际上可以跑，如果是直接运行 __name__ 会变成 __main__, 如果是从其他地方import则会变成文件名字
     app = LaundryApp() #set app as laundryapp so we can run.
-    app.mainloop() #I don't know is this loop?
-
-=======
-
-import tkinter as tk #import library from outside
-
-
-class LaundryApp(tk.Tk):# Create a Class with parameter was tkinter.Tk
-
-    def __init__(self): #define __init__ with parameter is self
-        super().__init__() #I don't know, what is super, init is function the code we define just now
-
-        # Window settings
-        self.title("Laundry Service Assistant")#self... I guess it was tkinter thing but I don't know.
-        self.geometry("900x600")
-        self.resizable(False, False)
-
-        # Main heading
-        self.title_label = tk.Label( #set self title name to tkinter.label function
-            self,# I don't know
-            text="Laundry Service Assistant", # set  title text
-            font=("Arial", 22, "bold") #with what format
-        )
-        self.title_label.pack(pady=30)#pady is size If i am not wrong memory
-
-        # Welcome message
-        self.welcome_label = tk.Label(#create welcome label with use tkinter label function
-            self,
-            text="Welcome to the Laundry Management System",
-            font=("Arial", 14)
-        )
-        self.welcome_label.pack(pady=10)
-
-
-if __name__ == "__main__":# I don't know, what is __ mean
-    app = LaundryApp() #set app as laundryapp so we can run.
-    app.mainloop() #I don't know is this loop?
-
->>>>>>> 5d71ee14b18267aaf4279be675a07cb718c303f5
+    app.mainloop() #不会偷吃cpu的挂机,if you don't close it will stay until close the program
