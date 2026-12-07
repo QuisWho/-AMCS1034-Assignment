@@ -1,2 +1,15 @@
 Format to comment
 - THE CONTENT YOU WRITE. - by YOURNAME at DATE&TIME
+
+- import thing,
+        GPT     Claude      Gemini
+tkinker  y         y           y
+csv                y
+datetime y         y           y
+os/osdata          y           y
+sqlite3  y
+re       y
+pathlib  y
+Pillow   y
+Json                           y
+- by QuisWho, 2026 Dec 6, 13:50
