@@ -2,6 +2,15 @@
 
 import tkinter as tk #import library from outside
 
+#this is for it to look high res from here to there
+import ctypes
+try:
+    ctypes.windll.shcore.SetProcessDpiAwareness(1)# I search and saw some people use this for high res so I copy it. 
+except Exception:
+    pass
+
+
+
 
 class LaundryApp(tk.Tk):# Create a Class with parameter was tkinter.Tk . seem is inheritance
 

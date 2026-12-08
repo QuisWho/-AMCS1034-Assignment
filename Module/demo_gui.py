@@ -21,4 +21,14 @@ ttk.Label(frame,text="Weight:").pack(anchor="w")
 weight_entry = ttk.Entry(frame,font=("Segoe UI",11))
 weight_entry.pack(fill='x',pady=(5,15))
 ttk.Button(frame, text="Add", command=add_order).pack()
+
+
+def create_customer_box(self):
+    self.customer_box = ttk.Combobox(
+            self,
+            values=["C001 - Alice", "C002 - Bob"],
+            state="readonly"
+        )
+    self.customer_box.pack()
+
 root.mainloop()

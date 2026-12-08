@@ -1,30 +1,84 @@
-#Gemini help
-import json
-import os
+import csv
 
-FILE_PATH = "orders.json"# 文件路径？
-
-
-def save_orders(orders_list):
-    """把订单列表存进 JSON 文件。"""
-    with open(FILE_PATH, "w", encoding="utf-8") as file:#open filepath as utf-8 format? and enable write it.
-        #utf-8 是为了防止以后顾客名字或备注里出现中文、符号时变成乱码。
-        json.dump(orders_list,file,indent=4) # 1: 用 json.dump() 把 orders_list 写入 file
-        # indent 用来自动换行缩进
+DEFAULT_FILENAME = "orders.csv"
+FIELDNAMES = ["order_id", "customer_id", "weight_kg", "services", "status", "date"]
 
 
-def load_orders():
-    """从 JSON 文件读取所有订单。"""
-    # 防报错检查：第一次运行还没文件时，直接返回空列表
-    if not os.path.exists(FILE_PATH):#如果不存在 return None?
+def save_orders(orders, filename=DEFAULT_FILENAME):
+    """
+    把订单字典列表写入 orders.csv。
+    每个元素格式示例：
+    {
+        "order_id": "ORD-001",
+        "customer_id": "C001",
+        "weight_kg": 3.5,
+        "services": ["Wash", "Iron"],
+        "status": "Pending",
+        "date": "2026-12-08"
+    }
+    """
+    with open(filename, "w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=FIELDNAMES)
+        writer.writeheader()
+
+        for order in orders:
+            # 复制一份再改，避免把外面正在使用的 list 改成字符串
+            row = dict(order)
+
+            if isinstance(row.get("services"), list):
+                row["services"] = ";".join(row["services"])
+
+            writer.writerow(row)
+
+
+def load_orders(filename=DEFAULT_FILENAME):
+    """从 orders.csv 读取订单，还原 weight_kg 为 float、services 为 list。"""
+    orders = []
+
+    try:
+        with open(filename, "r", newline="", encoding="utf-8") as file:
+            reader = csv.DictReader(file)
+
+            for row in reader:
+                # 1. 把重量从字符串转回小数
+                row["weight_kg"] = float(row["weight_kg"])
+
+                # 2. 把 "Wash;Iron" 拆回 ["Wash", "Iron"]；如果是空字符串则给 []
+                raw_services = row.get("services", "").strip()
+                row["services"] = [s.strip() for s in raw_services.split(";") if s.strip()]
+
+                orders.append(row)
+
+    except FileNotFoundError:
         return []
 
-    with open(FILE_PATH, "r", encoding="utf-8") as file: #如果用这些format打开 r for 允许read
-        return json.load(file) #2: 用 json.load(file) 把读出来的数据 return 回去
-       
+    return orders
 
-# --- 临时测试区 ---
+
 if __name__ == "__main__":
-    test_orders = input("Enter")
-    save_orders(test_orders)
-    print("成功从文件读取:", load_orders())
+    # 独立测试：点运行后会自动生成 orders.csv 并打印还原后的数据类型
+    sample_orders = [
+        {
+            "order_id": "ORD-001",
+            "customer_id": "C001",
+            "weight_kg": 3.5,
+            "services": ["Wash", "Dry Clean"],
+            "status": "Pending",
+            "date": "2026-12-08",
+        },
+        {
+            "order_id": "ORD-002",
+            "customer_id": "C002",
+            "weight_kg": 2.0,
+            "services": ["Iron"],
+            "status": "Completed",
+            "date": "2026-12-08",
+        },
+    ]
+
+    save_orders(sample_orders)
+    loaded = load_orders()
+
+    print("读取成功：", loaded)
+    print("weight_kg 类型：", type(loaded[0]["weight_kg"]))  # 应为 <class 'float'>
+    print("services 类型：", type(loaded[0]["services"]))    # 应为 <class 'list'>

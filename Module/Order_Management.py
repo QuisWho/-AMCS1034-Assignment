@@ -15,6 +15,7 @@ class Order:
         else:
             self._date = date                                  # 读档：用文件里的
 
+
     def get_order_id(self):
         return self._order_id
 
