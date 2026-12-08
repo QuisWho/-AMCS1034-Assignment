@@ -24,8 +24,6 @@ def load_orders():
 
 # --- 临时测试区 ---
 if __name__ == "__main__":
-    test_orders = [
-        {"order_id": "ORD-001", "customer": "Ali", "status": "Pending"}
-    ]
+    test_orders = input("Enter")
     save_orders(test_orders)
     print("成功从文件读取:", load_orders())

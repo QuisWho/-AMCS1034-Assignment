@@ -1,6 +1,7 @@
 #csv
 from Order_Management import Order, ExpressOrder
 import csv
+import datetime
 
 FIELDS = ["order_type", "order_id", "customer_name", "weight_kg",
           "services", "status", "date", "express_fee"]
@@ -12,8 +13,26 @@ def save_orders(orders, filename="orders.csv"):
         for order in orders:
             writer.writerow(order.to_dict())
 
+
+def load_orders(filename="orders.csv"):
+    orders = []
+    try:
+        with open(filename, "r", newline="", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                services = row["services"].split("|")     # "Wash|Dry" 变回 list
+                weight = float(row["weight_kg"])           # 文件里读出来全是文字
+                if row["order_type"] == "Express":
+                    order = ExpressOrder(reader)           # 提示：参数顺序照上面
+                else:
+                    order = Order(reader)
+                orders.append(order)
+    except FileNotFoundError:
+        pass                                               # 第一次运行，还没有文件
+    return orders
+
+
 if __name__ == "__main__":
-    # 测试代码写在这里
-    orders = [Order("O001", "Alex", 3.5, ["Wash", "Dry"]),
-              ExpressOrder("O002", "Mei", 2.0, ["Wash"])]
-    save_orders(orders)
+    loaded = load_orders()
+    for order in loaded:
+        print(order.get_order_id(), order.to_dict()["status"], order.get_total({"Wash": 3, "Dry": 2}))

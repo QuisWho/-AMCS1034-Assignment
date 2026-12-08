@@ -120,24 +120,16 @@ class ExpressOrder(Order):
         return self._express_fee + base                   # 加上急件费
     
     def to_dict(self):
-        return {
-            "order_type": "Standard",
-            "order_id": self._order_id,
-            "customer_name": self._customer_name,
-            "weight_kg": self._weight_kg,
-            "services": "|".join(self._services),   # list 变成 "Wash|Dry"
-            "status": self._status,
-            "date": self._date,
-            "express_fee": 0.0,
-            }
-
+        data = super().to_dict()               # 先拿 Order 的那一份
+        data["order_type"] = "Express"         # 把类型改成 Express
+        data["express_fee"] = self._express_fee   # 把急件费改成这张订单自己的
+        return data
 
 if __name__ == "__main__":
     prices = {"Wash": 3, "Dry": 2}
     manager = OrderManagement()
     # ……你原本的测试放在这里，每一行都缩进 4 格
-    express = ExpressOrder
-    manager = OrderManagement
+    express = ExpressOrder()
     prices = 3
     print(isinstance(express, Order))      # True
     manager.add_order(express)
