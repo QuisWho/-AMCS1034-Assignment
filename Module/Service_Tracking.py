@@ -29,6 +29,13 @@ def filter_by_status(orders, target_status):
     # 如果 order._status == target_status，就用 result.append(order) 存进去
     return result
 
+def advance_order_status(order):
+    """把订单推进到下一个状态；如果已经 Completed 就拦下来。"""
+    if order._status == "Completed":
+        return False
+    order._status = get_next_status(order._status)
+    return True
+
 if __name__ == "__main__":
     print("Washing 的下一步是:", get_next_status("Washing"))
     print("Ready 的下一步是:", get_next_status("Ready"))
