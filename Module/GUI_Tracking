@@ -8,15 +8,15 @@ except ImportError:
     from Order_Management import OrderManagement, SERVICE_PRICES, STATUS_FLOW
     import G_storage
 
-# 自动兼容 tracker.py 或 Service_Tracking.py 两种文件名
+#不管了 这代码能动就别乱碰
 try:
-    from . import Service_Tracking
+    from . import Service_Tracking as tracker
 except ImportError:
     try:
-        import Service_Tracking
+        import Service_Tracking as tracker
     except ImportError:
         import Service_Tracking as tracker
-
+#根本就没有这种代码D:
 
 class TrackingPage(ttk.Frame):
     def __init__(self, parent):
@@ -208,7 +208,7 @@ class TrackingPage(ttk.Frame):
             return
 
         current_status = order.get_status()
-        next_status = Service_tracking.get_next_status(current_status)
+        next_status = tracker.get_next_status(current_status)
 
         if next_status is None:
             messagebox.showinfo(
@@ -217,7 +217,7 @@ class TrackingPage(ttk.Frame):
             )
             return
 
-        if Service_tracking.advance_order_status(order):
+        if tracker.advance_order_status(order):
             try:
                 G_storage.save_orders(self.manager.get_all())
             except OSError as error:
@@ -244,7 +244,7 @@ class TrackingPage(ttk.Frame):
             messagebox.showwarning("Not Found", f"Order '{order_id}' not found.")
             return
 
-        next_step = Service_tracking.get_next_status(order.get_status()) or "Done (No further step)"
+        next_step = tracker.get_next_status(order.get_status()) or "Done (No further step)"
         total = order.get_total(SERVICE_PRICES)
 
         messagebox.showinfo(
