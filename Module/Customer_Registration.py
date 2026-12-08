@@ -24,9 +24,12 @@ def registration(customer_name,contact):
 import tkinter as tk
 
 class CustomerPage(tk.Frame):#like GPT say,创建页面区域
+
     def __init__(self, parent):
         super().__init__(parent)#initialize 父类的parent
-
+        
+        self.customers = []
+        self.next_customer_id = 1
         # Page title
         title = tk.Label(#依旧大字
             self,
@@ -56,21 +59,39 @@ class CustomerPage(tk.Frame):#like GPT say,创建页面区域
             command=self.register
         )
         register_button.pack(pady=15)
+
+        self.customer_list = tk.Listbox(self, width=50, height=10)
+        self.customer_list.pack(pady=10)        
+
     
     def register(self):
         name = self.name_entry.get()
         contact = self.contact_entry.get()
-        
+
         if name == "" or contact == "":
-            messagebox.showerror('ERROR',"Please fill in all fields.")
+            messagebox.showerror("Error", "Please fill in all fields.")
             return
+
         if not contact.isdigit():
-            messagebox.showerror("Error","Only number acceptable")
+            messagebox.showerror("Error", "Only numbers are acceptable")
             return
-        
-        print("Customer Name:", name)
-        print("Contact Number:", contact)
-    
+        customer_id = f"C{self.next_customer_id:03d}"
+        self.next_customer_id += 1
+        customer = {
+            "id": customer_id,
+            "name": name,
+            "contact": contact
+        }
+
+        self.customers.append(customer)
+
+        self.customer_list.insert(
+            tk.END,
+            f"{customer_id} - {name} - {contact}"
+        )
+        self.name_entry.delete(0, tk.END)
+        self.contact_entry.delete(0, tk.END)
+
 
 
 # Temporary test window

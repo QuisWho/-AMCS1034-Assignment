@@ -24,6 +24,18 @@ class Order:
             total += prices[service]
         return total * self._weight_kg
         # add up the price of each chosen service, multiplied by the weight
+    def to_dict(self):
+        return {
+            "order_type": "Standard",
+            "order_id": self._order_id,
+            "customer_name": self._customer_name,
+            "weight_kg": self._weight_kg,
+            "services": "|".join(self._services),   # list 变成 "Wash|Dry"
+            "status": self._status,
+            "date": self._date,
+            "express_fee": 0.0,
+            }
+
 
 def add_order():
     name = name_entry.get().strip()
@@ -98,12 +110,35 @@ class OrderManagement:
         self._orders.remove(order)
         return True
 
-prices = {"Wash": 3, "Dry": 2}
-manager = OrderManagement()
-manager.add_order(Order("O001", "Alex", 3.5, ["Wash", "Dry"]))
-manager.add_order(Order("O002", "Mei", 2.0, ["Wash"]))
+class ExpressOrder(Order):
+    def __init__(self, order_id, customer_name, weight_kg, services, express_fee=10.0):
+        super().__init__(order_id,customer_name,weight_kg,services)          # 把 Order 需要的那四样交给爸爸
+        self._express_fee = express_fee   # 这个是急件才有的新资料
 
-print(manager.find_by_id("O002").get_total(prices))   # 应该是 6.0
-print(manager.delete_order("O001"))                    # True
-print(manager.delete_order("O999"))                    # False
-print(len(manager.get_all()))                          # 1
+    def get_total(self, prices):
+        base = super().get_total(prices)  # 先拿爸爸算出来的普通总价
+        return self._express_fee + base                   # 加上急件费
+    
+    def to_dict(self):
+        return {
+            "order_type": "Standard",
+            "order_id": self._order_id,
+            "customer_name": self._customer_name,
+            "weight_kg": self._weight_kg,
+            "services": "|".join(self._services),   # list 变成 "Wash|Dry"
+            "status": self._status,
+            "date": self._date,
+            "express_fee": 0.0,
+            }
+
+
+if __name__ == "__main__":
+    prices = {"Wash": 3, "Dry": 2}
+    manager = OrderManagement()
+    # ……你原本的测试放在这里，每一行都缩进 4 格
+    express = ExpressOrder
+    manager = OrderManagement
+    prices = 3
+    print(isinstance(express, Order))      # True
+    manager.add_order(express)
+    print(manager.find_by_id("O003").get_total(prices))   # 16.0

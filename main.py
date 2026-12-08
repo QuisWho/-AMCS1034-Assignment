@@ -31,6 +31,7 @@ class LaundryApp(tk.Tk):# Create a Class with parameter was tkinter.Tk . seem is
         self.welcome_label.pack(pady=10)# pack to make that alllll to one.
 
 
+
 if __name__ == "__main__":# __name__ 实际上可以跑，如果是直接运行 __name__ 会变成 __main__, 如果是从其他地方import则会变成文件名字
     app = LaundryApp() #set app as laundryapp so we can run.
     app.mainloop() #不会偷吃cpu的挂机,if you don't close it will stay until close the program
