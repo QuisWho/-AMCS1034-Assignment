@@ -1,4 +1,7 @@
 #ChatGPT teaching
+import tkinter as tk
+from tkinter import messagebox
+
 customers = []
 
 
@@ -36,22 +39,38 @@ class CustomerPage(tk.Frame):#like GPT say,创建页面区域
         name_label = tk.Label(self, text="Customer Name:")#依旧字
         name_label.pack()
 
-        name_entry = tk.Entry(self, width=30)#可以输入文字的白框
-        name_entry.pack(pady=5)
+        self.name_entry = tk.Entry(self, width=30)#可以输入文字的白框
+        self.name_entry.pack(pady=5)
 
         # Contact Number
         contact_label = tk.Label(self, text="Contact Number:")
         contact_label.pack()
 
-        contact_entry = tk.Entry(self, width=30)
-        contact_entry.pack(pady=5)
+        self.contact_entry = tk.Entry(self, width=30)
+        self.contact_entry.pack(pady=5)
 
         # Register Button
         register_button = tk.Button(#按钮 可以按
             self,
-            text="Register"
+            text="Register",
+            command=self.register
         )
         register_button.pack(pady=15)
+    
+    def register(self):
+        name = self.name_entry.get()
+        contact = self.contact_entry.get()
+        
+        if name == "" or contact == "":
+            messagebox.showerror('ERROR',"Please fill in all fields.")
+            return
+        if not contact.isdigit():
+            messagebox.showerror("Error","Only number acceptable")
+            return
+        
+        print("Customer Name:", name)
+        print("Contact Number:", contact)
+    
 
 
 # Temporary test window
