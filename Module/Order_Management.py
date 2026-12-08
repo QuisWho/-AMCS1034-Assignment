@@ -1,40 +1,58 @@
-#Claude teaching
+#GPT,Claude Teaching
 from datetime import datetime
+
+STATUS_FLOW = ("Pending", "Washing", "Ready", "Completed")
 
 
 class Order:
-    def __init__(self, order_id, customer_name, weight_kg, services,
+    def __init__(self, order_id, customer_id, weight_kg, services,
                  status="Pending", date=None):
+
         self._order_id = order_id
-        self._customer_name = customer_name
+        self._customer_id = customer_id#changed customer name to customer id,避免重复
         self._weight_kg = weight_kg
         self._services = services
         self._status = status
-        if date is None:
-            self._date = datetime.now().strftime("%Y-%m-%d")   # 新订单：今天
-        else:
-            self._date = date                                  # 读档：用文件里的
 
+        if date is None:
+            self._date = datetime.now().strftime("%Y-%m-%d")
+        else:
+            self._date = date
 
     def get_order_id(self):
         return self._order_id
 
+    def get_customer_id(self):
+        return self._customer_id
+
+    def get_status(self):
+        return self._status
+
+    def set_status(self, new_status):
+        if new_status not in STATUS_FLOW:
+            return False
+
+        self._status = new_status
+        return True
+
     def get_total(self, prices):
         total = 0
+
         for service in self._services:
             total += prices[service]
+
         return total * self._weight_kg
 
     def to_dict(self):
         return {
             "order_type": "Standard",
             "order_id": self._order_id,
-            "customer_name": self._customer_name,
+            "customer_id": self._customer_id,
             "weight_kg": self._weight_kg,
-            "services": "|".join(self._services),   # list 变成 "Wash|Dry"
+            "services": "|".join(self._services),
             "status": self._status,
             "date": self._date,
-            "express_fee": 0.0,
+            "express_fee": 0.0
         }
 
 
@@ -52,20 +70,46 @@ class OrderManagement:
         for order in self._orders:
             if order.get_order_id() == order_id:
                 return order
+
         return None
+
+    def find_by_customer_id(self, customer_id):
+        result = []
+
+        for order in self._orders:
+            if order.get_customer_id() == customer_id:
+                result.append(order)
+
+        return result
+
+    def find_by_status(self, status):
+        result = []
+
+        for order in self._orders:
+            if order.get_status() == status:
+                result.append(order)
+
+        return result
 
     def delete_order(self, order_id):
         order = self.find_by_id(order_id)
+
         if order is None:
             return False
+
         self._orders.remove(order)
         return True
 
 
 class ExpressOrder(Order):
-    def __init__(self, order_id, customer_name, weight_kg, services,
+    def __init__(self, order_id, customer_id, weight_kg, services,
                  express_fee=10.0, status="Pending", date=None):
-        super().__init__(order_id, customer_name, weight_kg, services, status, date)
+
+        super().__init__(
+            order_id, customer_id, weight_kg,
+            services, status, date
+        )
+
         self._express_fee = express_fee
 
     def get_total(self, prices):
@@ -76,18 +120,24 @@ class ExpressOrder(Order):
         data = super().to_dict()
         data["order_type"] = "Express"
         data["express_fee"] = self._express_fee
+
         return data
 
 
 if __name__ == "__main__":
     prices = {"Wash": 3, "Dry": 2}
-    manager = OrderManagement()
-    manager.add_order(Order("O001", "Alex", 3.5, ["Wash", "Dry"]))
-    manager.add_order(ExpressOrder("O002", "Mei", 2.0, ["Wash"]))
 
-    print(manager.find_by_id("O001").get_total(prices))        # 17.5
-    print(manager.find_by_id("O002").get_total(prices))        # 16.0
-    print(isinstance(manager.find_by_id("O002"), Order))       # True
-    print(manager.delete_order("O001"))                        # True
-    print(manager.delete_order("O999"))                        # False
-    print(len(manager.get_all()))                              # 1
+    manager = OrderManagement()
+
+    manager.add_order(
+        Order("O001", "C001", 3.5, ["Wash", "Dry"])
+    )
+
+    manager.add_order(
+        ExpressOrder("O002", "C002", 2.0, ["Wash"])
+    )
+
+    print(manager.find_by_id("O001").get_total(prices))
+    print(manager.find_by_id("O002").get_total(prices))
+    print(manager.find_by_customer_id("C001"))
+    print(manager.delete_order("O001"))
