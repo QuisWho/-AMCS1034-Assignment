@@ -1,7 +1,11 @@
 #Gemini!
 import tkinter as tk
 from tkinter import ttk, messagebox
-
+import ctypes
+try:
+    ctypes.windll.shcore.SetProcessDpiAwareness(1)
+except Exception:
+    pass
 try:
     from .theme import apply_theme
     from .Order_Management import OrderManagement, SERVICE_PRICES, STATUS_FLOW

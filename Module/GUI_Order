@@ -168,11 +168,11 @@ class OrderPage(tk.Tk):
         if weight_kg <= 0:
             messagebox.showerror("Error","Weight must be greater than 0")
             return
-        if not weight_kg <= 0:#Avoid nan
-            messagebox.showerror("Error",'what. no nan.')
-            return
         if weight_kg >= 500:
             messagebox.showinfo("?","what do you mean greater than 500kg")
+            return
+        if not 0 < weight_kg:
+            messagebox.showerror("??","no nan.") 
             return
         
         if not services:                                 # 空的 list 就是没勾任何服务
