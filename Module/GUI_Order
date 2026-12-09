@@ -3,6 +3,11 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 from Order_Management import OrderManagement,Order,ExpressOrder,SERVICE_PRICES,STATUS_FLOW
 from C_storage import load_orders, save_orders
+
+try:
+    from .theme import apply_theme
+except ImportError:
+    from theme import apply_theme
 import ctypes
 try:
     ctypes.windll.shcore.SetProcessDpiAwareness(1)
@@ -12,6 +17,7 @@ except Exception:
 class OrderPage(tk.Tk):
     def __init__(self):
         super().__init__()
+        apply_theme(self)
         self.title("Laundry Service Assistant - Orders")
         self.geometry("900x500")
         self.build_form()
@@ -64,7 +70,7 @@ class OrderPage(tk.Tk):
         self.status_box = ttk.Combobox(bar, values=STATUS_FLOW, state="readonly", width=12)
         self.status_box.current(0)                    # 一开始选第一个
         self.status_box.pack(side="left")
-        ttk.Button(bar, text="Update Status", command=self.update_status).pack(side="left", padx=5)
+        ttk.Button(bar, text="Update Status", style="Primary.TButton", command=self.update_status).pack(side="left", padx=5)
 
     def get_selected_id(self):
         selected = self.table.selection()             # 被点选的那一行，没选就是空的
@@ -133,7 +139,7 @@ class OrderPage(tk.Tk):
             ttk.Checkbutton(row2, text=service, variable=var).pack(side="left", padx=5)
         self.express_var = tk.BooleanVar()
         ttk.Checkbutton(row2, text="Express", variable=self.express_var).pack(side="left", padx=20)
-        ttk.Button(row2, text="Add Order", command=self.add_order).pack(side="left")
+        ttk.Button(row2, text="Add Order", style="Primary.TButton", command=self.add_order).pack(side="left")
 
     def next_order_id(self):
         highest = 0
