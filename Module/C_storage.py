@@ -2,9 +2,9 @@
 import csv
 
 try:
-    from .Order_Management import Order, ExpressOrder,OrderManagement
+    from .Order_Management import Order, OrderManagement
 except ImportError:
-    from Order_Management import Order, ExpressOrder,OrderManagement
+    from Order_Management import Order, OrderManagement
 
 
 FIELDS = [
@@ -15,7 +15,8 @@ FIELDS = [
     "services",
     "status",
     "date",
-    "express_fee"
+    "express_fee",
+    "service_prices"
 ]
 
 
@@ -46,44 +47,49 @@ def load_orders(filename="orders.csv"):
             reader = csv.DictReader(file)
 
             for row in reader:
-                services = row["services"].split("|")
-                weight = float(row["weight_kg"])
-
-                if row["order_type"] == "Express":
-                    order = ExpressOrder(
-                        row["order_id"],
-                        row["customer_id"],
-                        weight,
-                        services,
-                        float(row["express_fee"]),
-                        status=row["status"],
-                        date=row["date"]
-                    )
-
-                else:
-                    order = Order(
-                        row["order_id"],
-                        row["customer_id"],
-                        weight,
-                        services,
-                        status=row["status"],
-                        date=row["date"]
-                    )
-
+                order = Order.from_dict(row)
                 orders.append(order)
 
     except FileNotFoundError:
         pass
 
     return orders
+
+
 if __name__ == '__main__':
     manager = OrderManagement()
-    manager.add_order(Order("O001", "C001", 3.5, ["Wash", "Dry"]))
-    manager.add_order(ExpressOrder("O002", "C002", 2.0, ["Wash"]))
-    print(manager.find_by_id("O001").get_total())              # (5+3) x 3.5 = 28.0
-    print(manager.find_by_id("O002").get_total())              # 5 x 2 + 10 = 20.0
-    print(len(manager.find_by_status("Pending")))              # 2
-    order = manager.find_by_id("O001")
-    print(order.set_status("Washing"), order.set_status("Nope"))   # True False
+
+    # Load old orders
+    for order in load_orders():
+        manager.add_order(order)
+
+    # Create a new order using current Settings
+    new_order = Order(
+        "O002",
+        "C002",
+        3.5,
+        ["Wash", "Dry"]
+    )
+
+    manager.add_order(new_order)
+
+    # Display order totals
+    for order in manager.get_all():
+        print(
+            order.get_order_id(),
+            order.get_total()
+        )
+
+    # Save all orders
     save_orders(manager.get_all())
-    print(len(load_orders()))                                  # 2
+
+    # Load again
+    loaded_orders = load_orders()
+
+    print("\nAfter loading CSV:")
+
+    for order in loaded_orders:
+        print(
+            order.get_order_id(),
+            order.get_total()
+        )

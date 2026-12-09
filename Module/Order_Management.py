@@ -1,19 +1,27 @@
+
 from datetime import datetime
+import json
+
+try:
+    from .Setting_management import load_settings
+except ImportError:
+    from Setting_management import load_settings
+
 
 STATUS_FLOW = ("Pending", "Washing", "Ready", "Completed")
 
-# 预设服务费率（单位：RM / kg），全项目统一从这里读取价格
-SERVICE_PRICES = {
-    "Wash": 5.0,
-    "Dry": 3.0,
-    "Iron": 4.0,
-    "Dry Clean": 10.0,
-}
-
 
 class Order:
-    def __init__(self, order_id, customer_id, weight_kg, services,
-                 status="Pending", date=None):
+    def __init__(
+        self,
+        order_id,
+        customer_id,
+        weight_kg,
+        services,
+        status="Pending",
+        date=None,
+        prices=None
+    ):
         self._order_id = order_id
         self._customer_id = customer_id
         self._weight_kg = float(weight_kg)
@@ -24,6 +32,15 @@ class Order:
             self._date = datetime.now().strftime("%Y-%m-%d")
         else:
             self._date = date
+
+        # Save a separate copy of the prices for this order
+        if prices is None:
+            prices = load_settings()
+
+        self._service_prices = {
+            service: float(prices[service])
+            for service in self._services
+        }
 
     def get_order_id(self):
         return self._order_id
@@ -57,25 +74,27 @@ class Order:
         return True
 
     def get_cost_breakdown(self, prices=None):
-        """返回各项服务的费用明细列表: [(项目说明, 小计金额), ...]"""
-        if prices is None:
-            prices = SERVICE_PRICES
-
         breakdown = []
+
+        # Use this order's saved prices
         for service in self._services:
-            rate = prices.get(service, 0.0)
+            rate = self._service_prices.get(service, 0.0)
             subtotal = rate * self._weight_kg
-            label = f"{service} ({self._weight_kg:.1f} kg x RM {rate:.2f})"
+
+            label = (
+                f"{service} "
+                f"({self._weight_kg:.1f} kg x RM {rate:.2f})"
+            )
+
             breakdown.append((label, subtotal))
+
         return breakdown
 
     def get_total(self, prices=None):
-        if prices is None:
-            prices = SERVICE_PRICES
-
         total = 0.0
+
         for service in self._services:
-            total += prices.get(service, 0.0)
+            total += self._service_prices.get(service, 0.0)
 
         return total * self._weight_kg
 
@@ -89,14 +108,19 @@ class Order:
             "status": self._status,
             "date": self._date,
             "express_fee": 0.0,
+            "service_prices": json.dumps(self._service_prices)
         }
 
     @classmethod
     def from_dict(cls, data):
-        """把 CSV 读出的字典还原成 Order 或 ExpressOrder 对象"""
-        raw_services = data.get("services", [])
+        raw_services = data.get("services", "")
+
         if isinstance(raw_services, str):
-            services = [s.strip() for s in raw_services.split("|") if s.strip()]
+            services = [
+                s.strip()
+                for s in raw_services.split("|")
+                if s.strip()
+            ]
         else:
             services = list(raw_services)
 
@@ -105,8 +129,23 @@ class Order:
         status = data.get("status", "Pending")
         date = data.get("date") or None
 
+        # Restore the saved prices from CSV
+        raw_prices = data.get("service_prices", "")
+
+        if raw_prices:
+            prices = json.loads(raw_prices)
+        else:
+            # Compatibility with older orders
+            prices = None
+
         if order_type == "Express":
-            express_fee = float(data.get("express_fee", 10.0) or 10.0)
+            express_fee = data.get("express_fee")
+
+            if express_fee in (None, ""):
+                express_fee = None
+            else:
+                express_fee = float(express_fee)
+
             return ExpressOrder(
                 data["order_id"],
                 data["customer_id"],
@@ -115,6 +154,7 @@ class Order:
                 express_fee=express_fee,
                 status=status,
                 date=date,
+                prices=prices
             )
 
         return cls(
@@ -124,16 +164,36 @@ class Order:
             services,
             status=status,
             date=date,
+            prices=prices
         )
 
 
 class ExpressOrder(Order):
-    def __init__(self, order_id, customer_id, weight_kg, services,
-                 express_fee=10.0, status="Pending", date=None):
+    def __init__(
+        self,
+        order_id,
+        customer_id,
+        weight_kg,
+        services,
+        express_fee=None,
+        status="Pending",
+        date=None,
+        prices=None
+    ):
         super().__init__(
-            order_id, customer_id, weight_kg,
-            services, status, date
+            order_id,
+            customer_id,
+            weight_kg,
+            services,
+            status,
+            date,
+            prices
         )
+
+        if express_fee is None:
+            current_settings = load_settings()
+            express_fee = current_settings["Express Fee"]
+
         self._express_fee = float(express_fee)
 
     def get_order_type(self):
@@ -143,12 +203,12 @@ class ExpressOrder(Order):
         return self._express_fee
 
     def get_cost_breakdown(self, prices=None):
-        breakdown = super().get_cost_breakdown(prices)
+        breakdown = super().get_cost_breakdown()
         breakdown.append(("Express Service Fee", self._express_fee))
         return breakdown
 
     def get_total(self, prices=None):
-        base = super().get_total(prices)
+        base = super().get_total()
         return base + self._express_fee
 
     def to_dict(self):
@@ -179,23 +239,27 @@ class OrderManagement:
 
     def find_by_customer_id(self, customer_id):
         result = []
+
         for order in self._orders:
             if order.get_customer_id() == customer_id:
                 result.append(order)
+
         return result
 
     def find_by_status(self, status):
         result = []
+
         for order in self._orders:
             if order.get_status() == status:
                 result.append(order)
+
         return result
 
     def delete_order(self, order_id):
         order = self.find_by_id(order_id)
+
         if order is None:
             return False
+
         self._orders.remove(order)
         return True
-
-
