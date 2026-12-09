@@ -3,9 +3,11 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 
 try:
+    from .theme import apply_theme
     from .Order_Management import OrderManagement, SERVICE_PRICES, STATUS_FLOW
     from . import G_storage
 except ImportError:
+    from theme import apply_theme
     from Order_Management import OrderManagement, SERVICE_PRICES, STATUS_FLOW
     import G_storage
 
@@ -22,6 +24,7 @@ except ImportError:
 class TrackingPage(ttk.Frame):
     def __init__(self, parent):
         super().__init__(parent, padding=15)
+        apply_theme(self)
 
         self.manager = OrderManagement()
         self.customer_map = {}
@@ -326,12 +329,6 @@ class TrackingPage(ttk.Frame):
 
 
 if __name__ == "__main__":
-    import ctypes
-    try:
-        ctypes.windll.shcore.SetProcessDpiAwareness(1)
-    except Exception:
-        pass
-
     root = tk.Tk()
     root.title("Laundry Tracking & Billing (Standalone Test)")
     root.geometry("920x520")
