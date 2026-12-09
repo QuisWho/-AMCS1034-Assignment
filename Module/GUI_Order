@@ -1,32 +1,25 @@
 #Claude!
 import tkinter as tk
 from tkinter import ttk, messagebox
-from Order_Management import OrderManagement,Order,ExpressOrder,SERVICE_PRICES,STATUS_FLOW
-from C_storage import load_orders, save_orders
-
 try:
+    from .Order_Management import OrderManagement, Order, ExpressOrder, SERVICE_PRICES, STATUS_FLOW
+    from .C_storage import load_orders, save_orders
     from .theme import apply_theme
 except ImportError:
+    from Order_Management import OrderManagement, Order, ExpressOrder, SERVICE_PRICES, STATUS_FLOW
+    from C_storage import load_orders, save_orders
     from theme import apply_theme
-import ctypes
-try:
-    ctypes.windll.shcore.SetProcessDpiAwareness(1)
-except Exception:
-    pass
 
-class OrderPage(tk.Tk):
-    def __init__(self):
-        super().__init__()
+
+class OrderPage(ttk.Frame):
+    def __init__(self, parent):
+        super().__init__(parent, padding=15)
         apply_theme(self)
-        self.title("Laundry Service Assistant - Orders")
-        self.geometry("900x500")
         self.build_form()
         self.build_actions()
         self.build_search()
 
         self.manager = OrderManagement()
-        for order in load_orders():               # 把文件里的订单放进 manager
-            self.manager.add_order(order)
 
         columns = ("id", "customer", "type", "weight", "status", "total")
         self.table = ttk.Treeview(self, columns=columns, show="headings")
@@ -36,8 +29,15 @@ class OrderPage(tk.Tk):
         for col in columns:
             self.table.heading(col, text=col.title())
             self.table.column(col, width=130, anchor="center")    # 新加：宽度和置中
-        self.refresh_table()
+        self.refresh_data()
 
+
+    def refresh_data(self):
+        """Reload orders from CSV; main.py can call this when the page is opened."""
+        self.manager.clear()
+        for order in load_orders():
+            self.manager.add_order(order)
+        self.refresh_table()
 
     def refresh_table(self):
         for row in self.table.get_children():
@@ -48,7 +48,7 @@ class OrderPage(tk.Tk):
 
         orders = self.manager.get_all()
         if status != "All":
-            orders = OrderManagement.find_by_status()                           # 空格 1：用 manager 的 find_by_status
+            orders = self.manager.find_by_status(status)
 
         for order in orders:
             if keyword not in order.get_customer_id():
@@ -197,5 +197,11 @@ class OrderPage(tk.Tk):
 
 
 if __name__ == "__main__":
-    app = OrderPage()
-    app.mainloop()
+    root = tk.Tk()
+    root.title("Laundry Service Assistant - Orders")
+    root.geometry("900x500")
+
+    app = OrderPage(root)
+    app.pack(fill="both", expand=True)
+
+    root.mainloop()
