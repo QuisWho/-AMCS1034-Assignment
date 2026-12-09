@@ -11,14 +11,16 @@ except Exception:
 
 try:
     from .theme import apply_theme
-    from .Order_Management import SERVICE_PRICES, STATUS_FLOW
+    from .Order_Management import STATUS_FLOW
     from . import G_storage
     from .Payment_Calculation import load_payments
+    from .Setting_management import load_settings
 except ImportError:
     from theme import apply_theme
-    from Order_Management import SERVICE_PRICES, STATUS_FLOW
+    from Order_Management import STATUS_FLOW
     import G_storage
     from Payment_Calculation import load_payments
+    from Setting_management import load_settings
 
 
 class SummaryPage(ttk.Frame):
@@ -96,7 +98,7 @@ class SummaryPage(ttk.Frame):
         # 1. 初始化计数器
         status_counts = {s: 0 for s in STATUS_FLOW}
         type_counts = {"Standard": 0, "Express": 0}
-        service_counts = {s: 0 for s in SERVICE_PRICES}
+        service_counts = {s: 0 for s in load_settings()}
         total_billed = 0.0
         total_collected = 0.0
 
@@ -111,7 +113,7 @@ class SummaryPage(ttk.Frame):
             for svc in order.get_services():
                 service_counts[svc] = service_counts.get(svc, 0) + 1
 
-            total = order.get_total(SERVICE_PRICES)
+            total = order.get_total()
             if math.isfinite(total):
                 total_billed += total
                 if order.get_order_id() in payments:

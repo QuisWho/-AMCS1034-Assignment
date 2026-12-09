@@ -11,14 +11,16 @@ except Exception:
 
 try:
     from .theme import apply_theme
-    from .Order_Management import OrderManagement, SERVICE_PRICES, STATUS_FLOW
+    from .Order_Management import OrderManagement, STATUS_FLOW
     from . import G_storage
     from .Payment_Calculation import PAYMENT_METHODS, process_payment, load_payments
+    from .Setting_management import load_settings
 except ImportError:
     from theme import apply_theme
-    from Order_Management import OrderManagement, SERVICE_PRICES, STATUS_FLOW
+    from Order_Management import OrderManagement, STATUS_FLOW
     import G_storage
     from Payment_Calculation import PAYMENT_METHODS, process_payment, load_payments
+    from Setting_management import load_settings
 
 # 根本就没有这种代码D:
 try:
@@ -195,7 +197,7 @@ class TrackingPage(ttk.Frame):
                     f"{order.get_weight_kg():.1f}",
                     ", ".join(order.get_services()),
                     order.get_status(),
-                    f"{order.get_total(SERVICE_PRICES):.2f}",
+                    f"{order.get_total():.2f}",
                     order.get_date(),
                 ),
                 tags=tuple(tags),
@@ -259,7 +261,7 @@ class TrackingPage(ttk.Frame):
             return
 
         next_step = tracker.get_next_status(order.get_status()) or "Done (No further step)"
-        total = order.get_total(SERVICE_PRICES)
+        total = order.get_total()
 
         messagebox.showinfo(
             "Order Status Info",
@@ -370,7 +372,7 @@ class TrackingPage(ttk.Frame):
         if order is None:
             return
 
-        total_due = order.get_total(SERVICE_PRICES)
+        total_due = order.get_total()
 
         bill_win = tk.Toplevel(self)
         bill_win.title(f"Bill - {order.get_order_id()}")
@@ -408,7 +410,7 @@ class TrackingPage(ttk.Frame):
         items_frame = ttk.Frame(container)
         items_frame.pack(fill="x")
 
-        for label, amount in order.get_cost_breakdown(SERVICE_PRICES):
+        for label, amount in order.get_cost_breakdown():
             row = ttk.Frame(items_frame)
             row.pack(fill="x", pady=2)
             ttk.Label(row, text=label).pack(side="left")

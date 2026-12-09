@@ -54,7 +54,15 @@ class LoginPage(tk.Tk):
         else:
             messagebox.showerror("Login failed", "Too many attempts. The program will close.")
             self.destroy()
-
+class OrderPage(tk.Toplevel):          # tk.Tk 换成 tk.Toplevel（主窗口弹出的副窗口）
+    def __init__(self, parent):        # 多收一个 parent，就是主页
+        super().__init__(parent)       # 把 parent 交给爸爸
+        # ……其余原样不动
 
 if __name__ == "__main__":
     LoginPage().mainloop()
+    root = tk.Tk()
+    root.withdraw()                    # 把临时主窗口藏起来
+    page = OrderPage(root)
+    root.wait_window(page)             # 等到订单页关掉
+    root.destroy()

@@ -2,13 +2,15 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
 try:
-    from .Order_Management import OrderManagement, Order, ExpressOrder, SERVICE_PRICES, STATUS_FLOW
+    from .Order_Management import OrderManagement, Order, ExpressOrder, STATUS_FLOW
     from .C_storage import load_orders, save_orders
     from .theme import apply_theme
+    from .Setting_management import load_settings
 except ImportError:
-    from Order_Management import OrderManagement, Order, ExpressOrder, SERVICE_PRICES, STATUS_FLOW
+    from Order_Management import OrderManagement, Order, ExpressOrder, STATUS_FLOW
     from C_storage import load_orders, save_orders
     from theme import apply_theme
+    from Setting_management import load_settings 
 
 
 class OrderPage(ttk.Frame):
@@ -133,10 +135,20 @@ class OrderPage(ttk.Frame):
         row2 = ttk.Frame(self, padding=(20, 10, 20, 0))
         row2.pack(fill="x")
         self.service_vars = {}                      # 服务名字 -> 勾选状态
-        for service in SERVICE_PRICES:
+        settings = load_settings()
+
+        for service in settings:
+            if service == "Express Fee":
+                continue
+
             var = tk.BooleanVar()
             self.service_vars[service] = var
-            ttk.Checkbutton(row2, text=service, variable=var).pack(side="left", padx=5)
+            ttk.Checkbutton(
+                row2,
+                text=service,
+                variable=var
+            ).pack(side="left", padx=5)
+
         self.express_var = tk.BooleanVar()
         ttk.Checkbutton(row2, text="Express", variable=self.express_var).pack(side="left", padx=20)
         ttk.Button(row2, text="Add Order", style="Primary.TButton", command=self.add_order).pack(side="left")

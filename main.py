@@ -10,7 +10,10 @@ try:
     ctypes.windll.shcore.SetProcessDpiAwareness(1)# I search and saw some people use this for high res so I copy it. 
 except Exception:
     pass
-
+try:
+    from .Module.GUI_Home import HomePage
+except ImportError:
+    from Module.GUI_Home import HomePage
 
 
 
@@ -42,9 +45,8 @@ class LaundryApp(tk.Tk):# Create a Class with parameter was tkinter.Tk . seem is
         self.welcome_label.pack(pady=10)# pack to make that alllll to one.
 
 
-
-if __name__ == "__main__":# __name__ 实际上可以跑，如果是直接运行 __name__ 会变成 __main__, 如果是从其他地方import则会变成文件名字
+if __name__ == "__main__":
     login = LoginPage()
-    login.mainloop()              # 登录窗口关掉，这一行才会结束
+    login.mainloop()
     if login.success:
-        print("Login OK")         # 之后这里换成主页
+        HomePage().mainloop()
