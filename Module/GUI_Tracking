@@ -1,3 +1,4 @@
+#Gemini!
 import tkinter as tk
 from tkinter import ttk, messagebox
 
@@ -7,7 +8,7 @@ try:
 except ImportError:
     from Order_Management import OrderManagement, SERVICE_PRICES, STATUS_FLOW
     import G_storage
-    
+
 #根本就没有这种代码D:
 try:
     from . import Service_Tracking as tracker

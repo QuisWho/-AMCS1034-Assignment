@@ -1,8 +1,13 @@
+#Claude!
 import tkinter as tk
 from tkinter import ttk, messagebox
-from Order_Management import OrderManagement,Order,ExpressOrder,SERVICE_PRICES
+from Order_Management import OrderManagement,Order,ExpressOrder,SERVICE_PRICES,STATUS_FLOW
 from C_storage import load_orders, save_orders
-
+import ctypes
+try:
+    ctypes.windll.shcore.SetProcessDpiAwareness(1)
+except Exception:
+    pass
 
 class OrderPage(tk.Tk):
     def __init__(self):
@@ -10,6 +15,8 @@ class OrderPage(tk.Tk):
         self.title("Laundry Service Assistant - Orders")
         self.geometry("900x500")
         self.build_form()
+        self.build_actions()
+        self.build_search()
 
         self.manager = OrderManagement()
         for order in load_orders():               # 把文件里的订单放进 manager
@@ -27,17 +34,85 @@ class OrderPage(tk.Tk):
 
 
     def refresh_table(self):
-        for row in self.table.get_children():     # 先清掉旧的行
+        for row in self.table.get_children():
             self.table.delete(row)
-        for order in self.manager.get_all():
+
+        keyword = self.search_entry.get().strip().upper()
+        status = self.filter_box.get()
+
+        orders = self.manager.get_all()
+        if status != "All":
+            orders = OrderManagement.find_by_status()                           # 空格 1：用 manager 的 find_by_status
+
+        for order in orders:
+            if keyword not in order.get_customer_id():
+                continue                              # 不符合，跳到下一张
             self.table.insert("", "end", values=(
                 order.get_order_id(),
-                order.get_customer_id(),                           # 顾客编号
+                order.get_customer_id(),
                 order.get_order_type(),
-                order.get_weight_kg(),                           # 重量
+                order.get_weight_kg(),
                 order.get_status(),
                 round(order.get_total(), 2),
             ))
+
+    def build_actions(self):
+        bar = ttk.Frame(self, padding=(20, 10, 20, 0))
+        bar.pack(fill="x")
+        ttk.Button(bar, text="Delete Selected", command=self.delete_selected).pack(side="left")
+        ttk.Label(bar, text="New status:").pack(side="left", padx=(30, 5))
+        self.status_box = ttk.Combobox(bar, values=STATUS_FLOW, state="readonly", width=12)
+        self.status_box.current(0)                    # 一开始选第一个
+        self.status_box.pack(side="left")
+        ttk.Button(bar, text="Update Status", command=self.update_status).pack(side="left", padx=5)
+
+    def get_selected_id(self):
+        selected = self.table.selection()             # 被点选的那一行，没选就是空的
+        if not selected:
+            messagebox.showerror("Error", "Please select an order first")
+            return None
+        return self.table.item(selected[0])["values"][0]    # 那一行的第一栏：订单编号
+
+    def delete_selected(self):
+        order_id = self.get_selected_id()
+        if order_id is None:
+            return
+        if not messagebox.askyesno("Confirm", f"Delete order {order_id}?"):
+            return
+        self.manager.delete_order(order_id)                                       
+        save_orders(self.manager.get_all())
+        self.refresh_table()
+
+    def update_status(self):
+        order_id = self.get_selected_id()
+        if order_id is None:
+            return
+        order = self.manager.find_by_id(order_id)
+        new_status = self.status_box.get()
+        if order.set_status(new_status):                 
+            save_orders(self.manager.get_all())
+            self.refresh_table()
+        else:
+            messagebox.showerror("Error", "Invalid status")        
+
+    def build_search(self):
+        bar = ttk.Frame(self, padding=(20, 10, 20, 0))
+        bar.pack(fill="x")
+        ttk.Label(bar, text="Search Customer ID:").pack(side="left")
+        self.search_entry = ttk.Entry(bar, width=12)
+        self.search_entry.pack(side="left", padx=(5, 20))
+        ttk.Label(bar, text="Status:").pack(side="left")
+        self.filter_box = ttk.Combobox(bar, values=("All",) + STATUS_FLOW,
+                                       state="readonly", width=12)
+        self.filter_box.current(0)                    # 一开始选 "All"
+        self.filter_box.pack(side="left", padx=5)
+        ttk.Button(bar, text="Apply", command=self.refresh_table).pack(side="left", padx=5)
+        ttk.Button(bar, text="Clear", command=self.clear_filter).pack(side="left")
+
+    def clear_filter(self):
+        self.search_entry.delete(0, tk.END)           # 空格 2：清空输入框，之前用过
+        self.filter_box.current(0)
+        self.refresh_table()
 
     def build_form(self):
         row1 = ttk.Frame(self, padding=(20, 15, 20, 0))
