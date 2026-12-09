@@ -7,8 +7,8 @@ try:
 except ImportError:
     from Order_Management import OrderManagement, SERVICE_PRICES, STATUS_FLOW
     import G_storage
-
-#不管了 这代码能动就别乱碰
+    
+#根本就没有这种代码D:
 try:
     from . import Service_Tracking as tracker
 except ImportError:
@@ -16,7 +16,7 @@ except ImportError:
         import Service_Tracking as tracker
     except ImportError:
         import Service_Tracking as tracker
-#根本就没有这种代码D:
+#不管了 这代码能动就别乱碰
 
 class TrackingPage(ttk.Frame):
     def __init__(self, parent):

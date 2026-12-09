@@ -650,5 +650,5 @@ if __name__ == "__main__":
 
     page = CustomerPage(root)
     page.pack(fill="both", expand=True)
-
     root.mainloop()
+        

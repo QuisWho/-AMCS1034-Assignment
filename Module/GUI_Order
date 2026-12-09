@@ -1,0 +1,120 @@
+import tkinter as tk
+from tkinter import ttk, messagebox
+from Order_Management import OrderManagement,Order,ExpressOrder,SERVICE_PRICES
+from C_storage import load_orders, save_orders
+
+
+class OrderPage(tk.Tk):
+    def __init__(self):
+        super().__init__()
+        self.title("Laundry Service Assistant - Orders")
+        self.geometry("900x500")
+        self.build_form()
+
+        self.manager = OrderManagement()
+        for order in load_orders():               # 把文件里的订单放进 manager
+            self.manager.add_order(order)
+
+        columns = ("id", "customer", "type", "weight", "status", "total")
+        self.table = ttk.Treeview(self, columns=columns, show="headings")
+        for col in columns:
+            self.table.heading(col, text=col.title())     # 表头
+        self.table.pack(fill="both", expand=True, padx=20, pady=20)
+        for col in columns:
+            self.table.heading(col, text=col.title())
+            self.table.column(col, width=130, anchor="center")    # 新加：宽度和置中
+        self.refresh_table()
+
+
+    def refresh_table(self):
+        for row in self.table.get_children():     # 先清掉旧的行
+            self.table.delete(row)
+        for order in self.manager.get_all():
+            self.table.insert("", "end", values=(
+                order.get_order_id(),
+                order.get_customer_id(),                           # 顾客编号
+                order.get_order_type(),
+                order.get_weight_kg(),                           # 重量
+                order.get_status(),
+                round(order.get_total(), 2),
+            ))
+
+    def build_form(self):
+        row1 = ttk.Frame(self, padding=(20, 15, 20, 0))
+        row1.pack(fill="x")
+        ttk.Label(row1, text="Customer ID:").pack(side="left")
+        self.customer_entry = ttk.Entry(row1, width=12)
+        self.customer_entry.pack(side="left", padx=(5, 20))
+        ttk.Label(row1, text="Weight (kg):").pack(side="left")
+        self.weight_entry = ttk.Entry(row1, width=8)
+        self.weight_entry.pack(side="left", padx=5)
+
+        row2 = ttk.Frame(self, padding=(20, 10, 20, 0))
+        row2.pack(fill="x")
+        self.service_vars = {}                      # 服务名字 -> 勾选状态
+        for service in SERVICE_PRICES:
+            var = tk.BooleanVar()
+            self.service_vars[service] = var
+            ttk.Checkbutton(row2, text=service, variable=var).pack(side="left", padx=5)
+        self.express_var = tk.BooleanVar()
+        ttk.Checkbutton(row2, text="Express", variable=self.express_var).pack(side="left", padx=20)
+        ttk.Button(row2, text="Add Order", command=self.add_order).pack(side="left")
+
+    def next_order_id(self):
+        highest = 0
+        for order in self.manager.get_all():
+            number = int(order.get_order_id()[1:])       # "O003" 去掉 O，变成 3
+            if number > highest:
+                highest = number
+        return f"O{highest + 1:03d}"                     # 3 位数，不够补 0
+
+    def add_order(self):
+        customer_id = self.customer_entry.get().strip().upper()
+        weight_text = self.weight_entry.get().strip()
+        services = []
+        for name, var in self.service_vars.items():
+            if var.get():                                # 有勾的才放进来
+                services.append(name)
+
+        if customer_id == "":
+            messagebox.showerror("Error", "Customer ID cannot be empty")
+            return
+        try:
+            weight_kg = float(weight_text)                  
+        except ValueError:
+            messagebox.showerror("Error", "Weight must be a number")
+            return
+        if weight_kg <= 0:
+            messagebox.showerror("Error","Weight must be greater than 0")
+            return
+        if not weight_kg <= 0:#Avoid nan
+            messagebox.showerror("Error",'what. no nan.')
+            return
+        if weight_kg >= 500:
+            messagebox.showinfo("?","what do you mean greater than 500kg")
+            return
+        
+        if not services:                                 # 空的 list 就是没勾任何服务
+            messagebox.showerror("Error", "Choose at least one service")
+            return
+
+        order_id = self.next_order_id()
+        if self.express_var.get():
+            order = ExpressOrder(order_id, customer_id, weight_kg, services)
+        else:
+            order = Order(order_id,customer_id,weight_kg,services)                     
+
+        self.manager.add_order(order)
+        save_orders(self.manager.get_all())
+        self.refresh_table()
+
+        self.customer_entry.delete(0, tk.END)            # 清空输入框
+        self.weight_entry.delete(0, tk.END)
+        for var in self.service_vars.values():
+            var.set(False)                               # 取消所有勾选
+        self.express_var.set(False)
+
+
+if __name__ == "__main__":
+    app = OrderPage()
+    app.mainloop()

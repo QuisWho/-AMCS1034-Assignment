@@ -2,9 +2,9 @@
 import csv
 
 try:
-    from .Order_Management import Order, ExpressOrder
+    from .Order_Management import Order, ExpressOrder,OrderManagement
 except ImportError:
-    from Order_Management import Order, ExpressOrder
+    from Order_Management import Order, ExpressOrder,OrderManagement
 
 
 FIELDS = [
@@ -76,3 +76,14 @@ def load_orders(filename="orders.csv"):
         pass
 
     return orders
+if __name__ == '__main__':
+    manager = OrderManagement()
+    manager.add_order(Order("O001", "C001", 3.5, ["Wash", "Dry"]))
+    manager.add_order(ExpressOrder("O002", "C002", 2.0, ["Wash"]))
+    print(manager.find_by_id("O001").get_total())              # (5+3) x 3.5 = 28.0
+    print(manager.find_by_id("O002").get_total())              # 5 x 2 + 10 = 20.0
+    print(len(manager.find_by_status("Pending")))              # 2
+    order = manager.find_by_id("O001")
+    print(order.set_status("Washing"), order.set_status("Nope"))   # True False
+    save_orders(manager.get_all())
+    print(len(load_orders()))                                  # 2
