@@ -1,6 +1,9 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
-from theme import apply_theme      
+try:
+    from .theme import apply_theme
+except ImportError:
+    from theme import apply_theme
 
 USERNAME = "admin"                 # 假账号，别放真密码
 PASSWORD = "1234"
@@ -11,7 +14,7 @@ class LoginPage(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("LaundryCare - Login")
-        self.geometry("360x300")
+        self.geometry("450x410")
         self.resizable(False, False)
         apply_theme(self)
 
