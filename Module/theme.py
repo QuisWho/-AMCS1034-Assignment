@@ -1,4 +1,5 @@
 # Shared visual theme for Laundry Service Assistant
+import tkinter as tk
 from tkinter import ttk
 
 
@@ -18,13 +19,17 @@ COLORS = {
 FONTS = {
     "default": ("Segoe UI", 10),
     "button": ("Segoe UI", 10, "bold"),
-    "heading": ("Segoe UI", 20, "bold"),
+    "heading": ("Segoe UI", 18, "bold"),
 }
 
 
 def apply_theme(root):
     """Apply the shared ttk theme to a Tkinter root window."""
-    root.configure(bg=COLORS["background"])
+    # Tk root windows accept bg; ttk.Frame pages use the TFrame style instead.
+    try:
+        root.configure(bg=COLORS["background"])
+    except tk.TclError:
+        pass
 
     style = ttk.Style(root)
     style.theme_use("clam")
@@ -100,7 +105,7 @@ def apply_theme(root):
     style.configure(
         "Treeview",
         font=FONTS["default"],
-        rowheight=30,
+        rowheight=26,
         background=COLORS["white"],
         fieldbackground=COLORS["white"],
         foreground=COLORS["text"]
