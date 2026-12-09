@@ -1,21 +1,26 @@
-#Gemini!
+# Gemini!
+import ctypes
+import math
 import tkinter as tk
 from tkinter import ttk, messagebox
-import ctypes
+
 try:
     ctypes.windll.shcore.SetProcessDpiAwareness(1)
 except Exception:
     pass
+
 try:
     from .theme import apply_theme
     from .Order_Management import OrderManagement, SERVICE_PRICES, STATUS_FLOW
     from . import G_storage
+    from .Payment_Calculation import PAYMENT_METHODS, process_payment, load_payments
 except ImportError:
     from theme import apply_theme
     from Order_Management import OrderManagement, SERVICE_PRICES, STATUS_FLOW
     import G_storage
+    from Payment_Calculation import PAYMENT_METHODS, process_payment, load_payments
 
-#根本就没有这种代码D:
+# 根本就没有这种代码D:
 try:
     from . import Service_Tracking as tracker
 except ImportError:
@@ -23,7 +28,8 @@ except ImportError:
         import Service_Tracking as tracker
     except ImportError:
         import Service_Tracking as tracker
-#不管了 这代码能动就别乱碰
+# 不管了 这代码能动就别乱碰
+
 
 class TrackingPage(ttk.Frame):
     def __init__(self, parent):
@@ -267,15 +273,108 @@ class TrackingPage(ttk.Frame):
             f"Total Payable: RM {total:.2f}",
         )
 
+    def _build_payment_section(self, parent, order_id: str, amount_due: float, dialog_parent):
+        """在小票弹窗底部挂载收款区（自动区分未付款 / 已付款）"""
+        section = ttk.LabelFrame(parent, text="Payment", padding=10)
+        section.pack(fill="x", pady=(14, 0))
+
+        def render():
+            for w in section.winfo_children():
+                w.destroy()
+
+            # 拦住 nan / inf 压测单，防止收款计算异常
+            if not math.isfinite(amount_due):
+                ttk.Label(
+                    section,
+                    text="Invalid order total (cannot process payment).",
+                    foreground="#b71c1c",
+                ).pack(anchor="w")
+                return
+
+            record = load_payments().get(order_id)
+            if record:
+                ttk.Label(
+                    section,
+                    text=f"PAID  ({record['method']})  •  {record['paid_at']}",
+                    foreground="#2e7d32",
+                    font=("Segoe UI", 10, "bold"),
+                ).pack(anchor="w")
+                ttk.Label(
+                    section,
+                    text=f"Paid: RM {record['amount_paid']}   |   Change: RM {record['change']}",
+                ).pack(anchor="w", pady=(4, 0))
+                return
+
+            method_var = tk.StringVar(value=PAYMENT_METHODS[0])
+            paid_var = tk.StringVar(value=f"{amount_due:.2f}")
+
+            row1 = ttk.Frame(section)
+            row1.pack(fill="x", pady=(0, 6))
+            ttk.Label(row1, text="Method:", width=12).pack(side="left")
+            method_cb = ttk.Combobox(
+                row1,
+                textvariable=method_var,
+                values=PAYMENT_METHODS,
+                state="readonly",
+                width=18,
+            )
+            method_cb.pack(side="left", fill="x", expand=True)
+
+            row2 = ttk.Frame(section)
+            row2.pack(fill="x", pady=(0, 8))
+            ttk.Label(row2, text="Amount (RM):", width=12).pack(side="left")
+            paid_entry = ttk.Entry(row2, textvariable=paid_var)
+            paid_entry.pack(side="left", fill="x", expand=True)
+
+            def on_method_change(_event=None):
+                if method_var.get() == "Cash":
+                    paid_entry.config(state="normal")
+                    paid_entry.focus_set()
+                    paid_entry.select_range(0, "end")
+                else:
+                    paid_var.set(f"{amount_due:.2f}")
+                    paid_entry.config(state="disabled")
+
+            method_cb.bind("<<ComboboxSelected>>", on_method_change)
+
+            def on_confirm():
+                method = method_var.get()
+                try:
+                    paid = float(paid_var.get().strip())
+                    if not math.isfinite(paid):
+                        raise ValueError("Please enter a valid number.")
+                    res = process_payment(order_id, amount_due, paid, method)
+                except ValueError as e:
+                    messagebox.showerror("Payment Error", str(e), parent=dialog_parent)
+                    return
+                except OSError as e:
+                    messagebox.showerror("File Error", f"Could not save payment:\n{e}", parent=dialog_parent)
+                    return
+
+                messagebox.showinfo(
+                    "Payment Confirmed",
+                    f"Order {order_id} paid via {res['method']}.\n"
+                    f"Paid: RM {res['amount_paid']}\n"
+                    f"Change: RM {res['change']}",
+                    parent=dialog_parent,
+                )
+                render()
+
+            ttk.Button(section, text="Confirm Payment", command=on_confirm).pack(anchor="e")
+
+        render()
+
     def show_bill(self):
-        """弹窗展示各项服务费用明细和应付总额（满足需求 4）"""
+        """弹窗展示各项服务费用明细、应付总额与收款操作"""
         order = self._get_selected_order()
         if order is None:
             return
 
+        total_due = order.get_total(SERVICE_PRICES)
+
         bill_win = tk.Toplevel(self)
         bill_win.title(f"Bill - {order.get_order_id()}")
-        bill_win.geometry("420x380")
+        bill_win.minsize(420, 0)
         bill_win.resizable(False, False)
 
         container = ttk.Frame(bill_win, padding=20)
@@ -325,11 +424,14 @@ class TrackingPage(ttk.Frame):
         ).pack(side="left")
         ttk.Label(
             total_row,
-            text=f"RM {order.get_total(SERVICE_PRICES):.2f}",
+            text=f"RM {total_due:.2f}",
             font=("Segoe UI", 12, "bold"),
         ).pack(side="right")
 
-        ttk.Button(container, text="Close", command=bill_win.destroy).pack(pady=(18, 0))
+        # 底部收款区块
+        self._build_payment_section(container, order.get_order_id(), total_due, bill_win)
+
+        ttk.Button(container, text="Close", command=bill_win.destroy).pack(pady=(14, 0))
 
 
 if __name__ == "__main__":
