@@ -48,7 +48,7 @@ class OrderPage(tk.Tk):
 
         orders = self.manager.get_all()
         if status != "All":
-            orders = OrderManagement.find_by_status()                           # 空格 1：用 manager 的 find_by_status
+            orders = OrderManagement.find_by_status()       # 用 manager 的 find_by_status
 
         for order in orders:
             if keyword not in order.get_customer_id():
@@ -116,7 +116,7 @@ class OrderPage(tk.Tk):
         ttk.Button(bar, text="Clear", command=self.clear_filter).pack(side="left")
 
     def clear_filter(self):
-        self.search_entry.delete(0, tk.END)           # 空格 2：清空输入框，之前用过
+        self.search_entry.delete(0, tk.END) #清空输入框
         self.filter_box.current(0)
         self.refresh_table()
 
@@ -175,7 +175,7 @@ class OrderPage(tk.Tk):
             messagebox.showerror("??","no nan.") 
             return
         
-        if not services:                                 # 空的 list 就是没勾任何服务
+        if not services: # 空的 list 就是没勾任何服务
             messagebox.showerror("Error", "Choose at least one service")
             return
 

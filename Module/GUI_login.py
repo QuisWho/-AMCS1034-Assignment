@@ -1,0 +1,57 @@
+import tkinter as tk
+from tkinter import ttk, messagebox
+from theme import apply_theme      
+
+USERNAME = "admin"                 # 假账号，别放真密码
+PASSWORD = "1234"
+MAX_ATTEMPTS = 3
+
+
+class LoginPage(tk.Tk):
+    def __init__(self):
+        super().__init__()
+        self.title("LaundryCare - Login")
+        self.geometry("360x300")
+        self.resizable(False, False)
+        apply_theme(self)
+
+        self.attempts = 0          # 已经输错几次
+        self.success = False       # 登录成功了吗（给 main.py 看的）
+
+        frame = ttk.Frame(self, padding=30)
+        frame.pack(fill="both", expand=True)
+
+        ttk.Label(frame, text="LaundryCare", font=("Segoe UI", 20, "bold")).pack(pady=(0, 20))
+        ttk.Label(frame, text="Username").pack(anchor="w")
+        self.user_entry = ttk.Entry(frame)
+        self.user_entry.pack(fill="x", pady=(2, 10))
+        ttk.Label(frame, text="Password").pack(anchor="w")
+        self.pass_entry = ttk.Entry(frame, show="*")       # 输入时显示 *
+        self.pass_entry.pack(fill="x", pady=(2, 15))
+        ttk.Button(frame, text="Login", command=self.check_login).pack(fill="x")
+
+        self.bind("<Return>", lambda event: self.check_login())   # 按 Enter 也能登录
+        self.user_entry.focus()                                    # 光标一开始在账号框
+
+    def check_login(self):
+        username = self.user_entry.get().strip()                 
+        password = self.pass_entry.get()
+
+        if username == USERNAME and password == PASSWORD: #账号和密码都要对
+            self.success = True
+            self.destroy()                     # 关掉登录窗口
+            return
+
+        self.attempts += 1
+        left = MAX_ATTEMPTS - self.attempts      # 还剩几次机会
+        if left > 0:
+            messagebox.showerror("Login failed",
+                                 f"Wrong username or password. {left} attempt(s) left.")
+            self.pass_entry.delete(0, tk.END)  # 清掉密码
+        else:
+            messagebox.showerror("Login failed", "Too many attempts. The program will close.")
+            self.destroy()
+
+
+if __name__ == "__main__":
+    LoginPage().mainloop()
