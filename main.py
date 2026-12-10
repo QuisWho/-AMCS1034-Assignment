@@ -29,7 +29,7 @@ class LaundryApp(tk.Tk):# Create a Class with parameter was tkinter.Tk . seem is
         # Window settings
         self.title("Laundry Service Assistant")
         self.geometry("1000x650")
-        self.resizable(False, False)
+        self.resizable(True, True)
         self.note()
         self.notebook.bind("<<NotebookTabChanged>>", self.on_tab_changed)
         

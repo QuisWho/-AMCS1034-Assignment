@@ -1,11 +1,13 @@
 
 import csv
+from pathlib import Path
 
+BASE_DIR = Path(__file__).resolve().parent.parent
 try:
     from .Order_Management import Order, OrderManagement
 except ImportError:
     from Order_Management import Order, OrderManagement
-
+DEFAULT_ORDERS_FILE = BASE_DIR / "orders.csv"
 
 FIELDS = [
     "order_type",

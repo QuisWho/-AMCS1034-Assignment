@@ -3,7 +3,7 @@ import ctypes
 import math
 import tkinter as tk
 from tkinter import ttk, messagebox
-
+import os
 try:
     ctypes.windll.shcore.SetProcessDpiAwareness(1)
 except Exception:
@@ -12,16 +12,22 @@ except Exception:
 try:
     from .theme import apply_theme
     from .Order_Management import OrderManagement, STATUS_FLOW
+    from .C_storage import save_orders
     from . import G_storage
     from .Payment_Calculation import PAYMENT_METHODS, process_payment, load_payments
     from .Setting_management import load_settings
 except ImportError:
     from theme import apply_theme
     from Order_Management import OrderManagement, STATUS_FLOW
+    from C_storage import save_orders
     import G_storage
     from Payment_Calculation import PAYMENT_METHODS, process_payment, load_payments
     from Setting_management import load_settings
 
+print("G_storage file:", G_storage.__file__)
+print("G_storage load_orders:", G_storage.load_orders)
+G_storage.load_orders()
+G_storage.load_order_objects()
 # 根本就没有这种代码D:
 try:
     from . import Service_Tracking as tracker
@@ -148,7 +154,19 @@ class TrackingPage(ttk.Frame):
         self.refresh_data()
 
     def refresh_data(self):
-        """从硬盘重新加载最新订单和顾客名单（主窗口切换标签页时也可调用）"""
+        import os
+
+        print("\n--- DEBUG ---")
+        print("G_storage:", G_storage.__file__)
+        print("CWD:", os.getcwd())
+        print("G_storage path:", os.path.abspath(G_storage.DEFAULT_ORDERS_FILE))
+
+        with open(G_storage.DEFAULT_ORDERS_FILE, "r", encoding="utf-8") as f:
+            print("CSV first line:", repr(f.readline()))
+
+        print("Raw orders:", G_storage.load_orders())
+
+        # 原本的刷新逻辑
         self.customer_map = G_storage.load_customer_map()
         self.manager.clear()
 
@@ -167,7 +185,7 @@ class TrackingPage(ttk.Frame):
         """根据当前筛选条件刷新表格内容"""
         for item in self.tree.get_children():
             self.tree.delete(item)
-            
+
         for row_id in self.tree.get_children():
             self.tree.delete(row_id)
 
@@ -239,7 +257,7 @@ class TrackingPage(ttk.Frame):
 
         if tracker.advance_order_status(order):
             try:
-                G_storage.save_orders(self.manager.get_all())
+                save_orders(self.manager.get_all())
             except OSError as error:
                 messagebox.showerror("File Error", f"Could not save changes:\n{error}")
                 return
