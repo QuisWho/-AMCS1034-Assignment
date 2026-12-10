@@ -3,22 +3,30 @@ from tkinter import ttk
 
 try:
     from .theme import apply_theme
+    from .C_storage import load_orders
+    from .G_storage import load_customer_map
 except ImportError:
     from theme import apply_theme
+    from C_storage import load_orders
+    from G_storage import load_customer_map
+
 
 HIDECOLOUR = "#95A4B8"
 
 class DashboardPage(ttk.Frame):
     def __init__(self, parent,app):
         super().__init__(parent)
-        apply_theme(self)
         self.app = app  
-        self.orders = {"pending": 12, "completed": 22}
-        self.completed = self.orders["completed"]
-        self.pending = self.orders["pending"]
-        self.order = self.pending + self.completed
+        apply_theme(self)
+
+        # Load data
+        self.total_orders_var = tk.StringVar(value=0)
+        self.pending_var = tk.StringVar(value=0)
+        self.completed_var = tk.StringVar(value=0)
+        self.customer_var = tk.StringVar(value=0)
 
         self.Page()
+        self.refresh_data()
 
     def Page(self):
         frame = ttk.Frame(self,style="Card.TFrame")
@@ -35,6 +43,7 @@ class DashboardPage(ttk.Frame):
             frame,
             text=("Welcome to the Laundry Management System"),
             font=("Segoe UI",15),
+            foreground=HIDECOLOUR
         ).pack(pady=15)
 
         # 3. Statistics Frame
@@ -48,6 +57,8 @@ class DashboardPage(ttk.Frame):
         pcard.pack(side="left", expand=True, fill="both")
         ccard = ttk.Frame(card)
         ccard.pack(side="left", expand=True, fill="both")
+        dcard = ttk.Frame(card)
+        dcard.pack(side="left", expand=True, fill="both")
 
         # 4. Three Statistics Cards
         ttk.Label(
@@ -58,7 +69,7 @@ class DashboardPage(ttk.Frame):
         ).pack(pady=5)
         ttk.Label(
             tcard,
-            text=(f"{self.order}"),
+            textvariable =self.total_orders_var,    
             font=("Segoe UI",22,'bold'),
             style="Card.TLabel"
         ).pack(pady=5)
@@ -71,7 +82,7 @@ class DashboardPage(ttk.Frame):
         ).pack(pady=5)
         ttk.Label(
             pcard,
-            text=(f"{self.pending}"),
+            textvariable =  self.pending_var,
             font=("Segoe UI",22,'bold'),
             style="Card.TLabel"
         ).pack(pady=5)
@@ -84,7 +95,20 @@ class DashboardPage(ttk.Frame):
         ).pack(pady=5)
         ttk.Label(
             ccard,
-            text=(f"{self.completed}"),
+            textvariable = self.completed_var,
+            font=("Segoe UI",22,'bold'),
+            style="Card.TLabel"
+        ).pack(pady=5)
+
+        ttk.Label(
+            dcard,
+            text="Total Customers:",
+            font=("Segoe UI",12,'bold'),
+            style="Card.TLabel"
+        ).pack(pady=5)
+        ttk.Label(
+            dcard,
+            textvariable=self.customer_var,
             font=("Segoe UI",22,'bold'),
             style="Card.TLabel"
         ).pack(pady=5)
@@ -105,38 +129,57 @@ class DashboardPage(ttk.Frame):
             quick_frame,
             text=("Customer registration"),
             style="Quick.TButton",
-            command=lambda: self.show_page(self.app.customer)
+            command=lambda: self.app.show_page(self.app.customer)
         ).grid(row=1,column=0,padx=10,pady=10,sticky='ew')
 
         ttk.Button(
             quick_frame,
             text=("Order Management"),
             style="Quick.TButton",
-            command=lambda: self.show_page(self.app.order)
+            command=lambda: self.app.show_page(self.app.order)
         ).grid(row=1,column=1,padx=10,pady=10,sticky='ew')
 
         ttk.Button(
             quick_frame,
             text=("Service Tracking"),
             style="Quick.TButton",
-            command=lambda: self.show_page(self.app.tracking)
+            command=lambda: self.app.show_page(self.app.tracking)
         ).grid(row=2,column=0,padx=10,pady=10,sticky='ew')
 
         ttk.Button(
             quick_frame,
             text=("Settings"),
             style="Quick.TButton",
-            command=lambda: self.show_page(self.app.settings)
+            command=lambda: self.app.show_page(self.app.settings)
         ).grid(row=2,column=1,padx=10,pady=10,sticky='ew')
 
-    def show_page(self,page):
-        self.notebook.select(page)
+    def refresh_data(self):
+        # Load data from storage
+        customer = load_customer_map()
+        self.customer_var.set(str(len(customer)))
+
+        #load orders data   
+        orders = load_orders()
+        total_orders = len(orders)
+        pending = 0 
+        completed = 0
+        for order in orders:
+            if order.get_status() == 'Pending':
+                pending += 1
+            elif order.get_status() == 'Completed':
+                completed += 1
+        self.total_orders_var.set(str(total_orders))
+        self.pending_var.set(str(pending))
+        self.completed_var.set(str(completed))
+
+
 
 if __name__ == '__main__':
     root = tk.Tk()
     root.title("Test")
     root.geometry("600x600")
     root.configure(background="#f1f5f9")
+
     page = DashboardPage(root)
     page.pack(fill='both',expand=True)
 

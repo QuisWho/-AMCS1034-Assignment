@@ -25,13 +25,13 @@ class LaundryApp(tk.Tk):# Create a Class with parameter was tkinter.Tk . seem is
     def __init__(self): #define __init__ with parameter is self
         super().__init__() 
         #superclass,直接找到父类; and ____Dunder, special method. which is work directly without call function name. init是初始化
-
+    
         # Window settings
         self.title("Laundry Service Assistant")
         self.geometry("1000x650")
         self.resizable(False, False)
         self.note()
-
+        self.notebook.bind("<<NotebookTabChanged>>", self.on_tab_changed)
         
 
         # Main heading
@@ -63,10 +63,18 @@ class LaundryApp(tk.Tk):# Create a Class with parameter was tkinter.Tk . seem is
         self.notebook.add(self.settings, text="Settings")
         #add to notebook, which is the tab, and the text is the name of the tab. so it will show in the top of the window.
 
+    def show_page(self, page):
+        self.notebook.select(page)
 
-        # pack to make that alllll to one.
+    def on_tab_changed(self, event):
+        if self.notebook.select() == str(self.dashboard):
+            self.dashboard.refresh_data()
 
 
 if __name__ == "__main__":
-    app = LaundryApp()
-    app.mainloop()
+    login = LoginPage()
+    login.mainloop()
+
+    if login.success:
+        app = LaundryApp()
+        app.mainloop()

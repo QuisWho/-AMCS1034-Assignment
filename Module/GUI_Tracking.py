@@ -164,6 +164,10 @@ class TrackingPage(ttk.Frame):
         return customer_id
 
     def populate_table(self):
+        """根据当前筛选条件刷新表格内容"""
+        for item in self.tree.get_children():
+            self.tree.delete(item)
+            
         for row_id in self.tree.get_children():
             self.tree.delete(row_id)
 
