@@ -170,6 +170,13 @@ class DashboardPage(ttk.Frame):
             command=lambda: self.app.show_page(self.app.settings)
         ).grid(row=2,column=1,padx=10,pady=10,sticky='ew')
 
+        ttk.Button(
+            quick_frame,
+            text=("Summary Report"),
+            style="Quick.TButton",
+            command=lambda: self.app.show_page(self.app.summary)
+        ).grid(row=3,column=0,columnspan=2,padx=10,pady=10,sticky='ew')
+
     def refresh_data(self):
         # Load data from storage
         customer = load_customer_map()
