@@ -39,6 +39,22 @@ def apply_theme(root):
         background=COLORS["background"]
     )
 
+    
+    style.configure(
+        "Card.TFrame",
+        background=COLORS["white"],
+        relief='solid',#边框样式
+        borderwidth=1,#边框宽度
+        padding=15#内部留白
+    )
+
+    style.configure(
+    "Card.TLabel",
+    background=COLORS["white"],
+    foreground=COLORS["text"],
+    font=FONTS["default"]
+    )
+
     style.configure(
         "TLabel",
         background=COLORS["background"],
@@ -121,4 +137,12 @@ def apply_theme(root):
         "Treeview",
         background=[("selected", COLORS["selected"])],
         foreground=[("selected", COLORS["navy"])]
+    )
+    style.configure(
+    "Quick.TButton",
+    font=("Segoe UI", 11, "bold"),
+    padding=(15, 12),
+    background=COLORS["white"],
+    foreground=COLORS["blue"],
+    bordercolor=COLORS["border"]
     )

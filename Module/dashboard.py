@@ -1,120 +1,143 @@
 import tkinter as tk
-from tkinter import ttk,messagebox
+from tkinter import ttk
 
 try:
     from .theme import apply_theme
-    from .Customer_Registration import CustomerPage
-    from .C_storage import load_orders
-    from .Order_Management import OrderManagement
-    from .GUI_Tracking import tracker 
-    from .Setting_management import settings 
 except ImportError:
     from theme import apply_theme
-    from Customer_Registration import CustomerPage
-    from C_storage import load_orders
-    from GUI_Tracking import tracker
-    from Order_Management import OrderManagement
-    from Setting_management import settings
+
 HIDECOLOUR = "#95A4B8"
 
-
 class DashboardPage(ttk.Frame):
-    def __init__(self,parent):
+    def __init__(self, parent,app):
         super().__init__(parent)
         apply_theme(self)
-        order = load_orders()
-        matchstatus = OrderManagement.find_by_status(order)
-        for order in orders:
-            if matchstatus == 'Pending':
-                order += 1
-                return order
+        self.app = app  
+        self.orders = {"pending": 12, "completed": 22}
+        self.completed = self.orders["completed"]
+        self.pending = self.orders["pending"]
+        self.order = self.pending + self.completed
 
-        
+        self.Page()
+
+    def Page(self):
+        frame = ttk.Frame(self,style="Card.TFrame")
+        frame.pack(fill='both',expand=True)
+        # 1. Title
         ttk.Label(
-            self,
+            frame,
             text=("Laundry Service Assistant"),
-            font=("Times New Roman",25,"bold")
-            ).pack(anchor='w',padding=30)
-
-        ttk.Label(
-            self,
-            text=("Welcome to the Laundry Management Systems"),
-            font=("Times New Roman",15),
-            foreground=HIDECOLOUR,
-            padding=14
-        ).pack(anchor='w')
-
-        ttk.Label(
-            self,
-            text=("Total Order"),
-            font=("Segeo UI",30,"bold"),
-        ).pack(anchor='w',pady=15,padx=20)
-
-        frame = ttk.Frame(self,padding=30)
-        frame.pack(fill="both",expand=True)
-        ttk.Label(
-            frame,
-            text=(len(order)),
-            font=("Segeo UI",30,'bold'),
-        ).pack(pady=(0,20))
-
-        ttk.Label(
-            self,
-            text=("Pending"),
-            font=("Segeo UI",30,"bold"),
-        ).pack(anchor='w',pady=15,padx=20)
-
-        ttk.Label(
-            frame,
-            text=(load_orders == "Pending"),
-            font=("Segeo UI",30,'bold'),
-        ).pack(pady=(0,20))
+            font=("Times New Roman",20,"bold"),
+            ).pack(pady=30,padx=30)
         
-        ttk.Label(
-            self,
-            text=("Completed"),
-            font=("Segeo UI",30,"bold"),
-        ).pack(anchor='w',pady=15,padx=20)
-
+        # 2. Welcome Message
         ttk.Label(
             frame,
-            text=(Pending),
-            font=("Segeo UI",30,'bold'),
-        ).pack(pady=(0,20))
+            text=("Welcome to the Laundry Management System"),
+            font=("Segoe UI",15),
+        ).pack(pady=15)
 
+        # 3. Statistics Frame
+        stats_frame = ttk.Frame(frame)
+        stats_frame.pack(fill="x", padx=20, pady=20)
+        card = ttk.Frame(stats_frame)
+        card.pack(fill='both',side='left',expand=True)
+        tcard = ttk.Frame(card)
+        tcard.pack(side="left", expand=True, fill="both")
+        pcard = ttk.Frame(card)
+        pcard.pack(side="left", expand=True, fill="both")
+        ccard = ttk.Frame(card)
+        ccard.pack(side="left", expand=True, fill="both")
+
+        # 4. Three Statistics Cards
+        ttk.Label(
+            tcard,
+            text=("Total Orders:"),
+            font=("Segoe UI",12,'bold'),
+            style="Card.TLabel"
+        ).pack(pady=5)
+        ttk.Label(
+            tcard,
+            text=(f"{self.order}"),
+            font=("Segoe UI",22,'bold'),
+            style="Card.TLabel"
+        ).pack(pady=5)
 
         ttk.Label(
-            self,
-            text=("Function"),
-            font=("Segeo UI",20,"bold"),
-        ).pack(side='left',pady=15,padx=20)
+            pcard,
+            text=("Pending:"),
+            font=("Segoe UI",12,'bold'),
+            style="Card.TLabel"
+        ).pack(pady=5)
+        ttk.Label(
+            pcard,
+            text=(f"{self.pending}"),
+            font=("Segoe UI",22,'bold'),
+            style="Card.TLabel"
+        ).pack(pady=5)
+
+        ttk.Label(
+            ccard,
+            text=("Completed:"),
+            font=("Segoe UI",12,'bold'),
+            style="Card.TLabel"
+        ).pack(pady=5)
+        ttk.Label(
+            ccard,
+            text=(f"{self.completed}"),
+            font=("Segoe UI",22,'bold'),
+            style="Card.TLabel"
+        ).pack(pady=5)
+
+        # 5. Quick Access
+        quick_frame = ttk.Frame(frame)
+        quick_frame.pack(fill="x", padx=30, pady=10)
+        quick_frame.columnconfigure(0, weight=1)
+        quick_frame.columnconfigure(1, weight=1)
+
+        ttk.Label(
+            quick_frame,
+            text=("Quick Access"),
+            font=("Segoe UI",22,'bold')
+        ).grid(row=0,column=0,columnspan=2,pady=10)
 
         ttk.Button(
-            self,
-            text="Customer Registration",
-            style="Primary Button",
-            command=lambda:CustomerPage()
-        ).pack(side='left')
+            quick_frame,
+            text=("Customer registration"),
+            style="Quick.TButton",
+            command=lambda: self.show_page(self.app.customer)
+        ).grid(row=1,column=0,padx=10,pady=10,sticky='ew')
 
         ttk.Button(
-            self,
-            text="Order Management",
-            style="Primary Button",
-            command=lambda:load_orders()
-        ).pack(side='left')
+            quick_frame,
+            text=("Order Management"),
+            style="Quick.TButton",
+            command=lambda: self.show_page(self.app.order)
+        ).grid(row=1,column=1,padx=10,pady=10,sticky='ew')
 
         ttk.Button(
-            self,
-            text="Service Tracking",
-            style="Primary Button",
-            command=lambda:tracker()
-        ).pack(side='left')
-
+            quick_frame,
+            text=("Service Tracking"),
+            style="Quick.TButton",
+            command=lambda: self.show_page(self.app.tracking)
+        ).grid(row=2,column=0,padx=10,pady=10,sticky='ew')
 
         ttk.Button(
-            self,
-            text="Settings",
-            style="Primary Button",
-            command=lambda:settings()
-        ).pack(side='left')
+            quick_frame,
+            text=("Settings"),
+            style="Quick.TButton",
+            command=lambda: self.show_page(self.app.settings)
+        ).grid(row=2,column=1,padx=10,pady=10,sticky='ew')
 
+    def show_page(self,page):
+        self.notebook.select(page)
+
+if __name__ == '__main__':
+    root = tk.Tk()
+    root.title("Test")
+    root.geometry("600x600")
+    root.configure(background="#f1f5f9")
+    page = DashboardPage(root)
+    page.pack(fill='both',expand=True)
+
+    page.mainloop()
