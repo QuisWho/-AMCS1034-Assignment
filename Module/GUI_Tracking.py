@@ -2,7 +2,7 @@
 import ctypes
 import math
 import tkinter as tk
-from tkinter import ttk, messagebox
+from tkinter import ttk, messagebox, filedialog
 import os
 try:
     ctypes.windll.shcore.SetProcessDpiAwareness(1)
@@ -282,8 +282,77 @@ class TrackingPage(ttk.Frame):
             f"Total Payable: RM {total:.2f}",
         )
 
-    def _build_payment_section(self, parent, order_id: str, amount_due: float, dialog_parent):
+    def download_receipt(self, order, payment_record, dialog_parent):
+        """Save a text receipt for a successfully paid order."""
+        order_id = order.get_order_id()
+        customer = self.customer_map.get(order.get_customer_id(), {})
+        customer_name = customer.get("name", "N/A")
+
+        lines = [
+            "=" * 40,
+            "          LAUNDRY SERVICE",
+            "               RECEIPT",
+            "=" * 40,
+            f"Receipt ID:      RCP-{order_id}",
+            f"Order ID:        {order_id}",
+            f"Payment Date:    {payment_record['paid_at']}",
+            f"Order Date:      {order.get_date()}",
+            "",
+            f"Customer ID:     {order.get_customer_id()}",
+            f"Customer Name:   {customer_name}",
+            f"Order Type:      {order.get_order_type()}",
+            f"Weight:          {order.get_weight_kg():.1f} kg",
+            "",
+            "Services:",
+        ]
+
+        for label, amount in order.get_cost_breakdown():
+            lines.append(f"  {label}: RM {amount:.2f}")
+
+        lines.extend([
+            "-" * 40,
+            f"Amount Due:      RM {payment_record['amount_due']}",
+            f"Amount Paid:     RM {payment_record['amount_paid']}",
+            f"Change:          RM {payment_record['change']}",
+            f"Payment Method:  {payment_record['method']}",
+            "Payment Status:  PAID",
+            "=" * 40,
+            "             Thank You!",
+            "=" * 40,
+        ])
+
+        file_path = filedialog.asksaveasfilename(
+            parent=dialog_parent,
+            title="Save Receipt",
+            initialfile=f"Receipt_{order_id}.txt",
+            defaultextension=".txt",
+            filetypes=[("Text files", "*.txt")],
+        )
+
+        if not file_path:
+            return
+
+        try:
+            with open(file_path, "w", encoding="utf-8") as file:
+                file.write("\\n".join(lines))
+        except OSError as error:
+            messagebox.showerror(
+                "Save Error",
+                f"Could not save receipt:\\n{error}",
+                parent=dialog_parent,
+            )
+            return
+
+        messagebox.showinfo(
+            "Receipt Saved",
+            f"Receipt saved successfully:\\n{file_path}",
+            parent=dialog_parent,
+        )
+
+    def _build_payment_section(self, parent, order, dialog_parent):
         """在小票弹窗底部挂载收款区（自动区分未付款 / 已付款）"""
+        order_id = order.get_order_id()
+        amount_due = order.get_total()
         section = ttk.LabelFrame(parent, text="Payment", padding=10)
         section.pack(fill="x", pady=(14, 0))
 
@@ -312,6 +381,11 @@ class TrackingPage(ttk.Frame):
                     section,
                     text=f"Paid: RM {record['amount_paid']}   |   Change: RM {record['change']}",
                 ).pack(anchor="w", pady=(4, 0))
+                ttk.Button(
+                    section,
+                    text="Download Receipt",
+                    command=lambda: self.download_receipt(order, record, dialog_parent),
+                ).pack(anchor="e", pady=(8, 0))
                 return
 
             method_var = tk.StringVar(value=PAYMENT_METHODS[0])
@@ -439,7 +513,7 @@ class TrackingPage(ttk.Frame):
         ).pack(side="right")
 
         # 底部收款区块
-        self._build_payment_section(container, order.get_order_id(), total_due, bill_win)
+        self._build_payment_section(container, order, bill_win)
 
         ttk.Button(container, text="Close", command=bill_win.destroy).pack(pady=(14, 0))
 
