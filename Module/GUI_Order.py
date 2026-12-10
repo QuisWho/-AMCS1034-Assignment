@@ -4,11 +4,13 @@ from tkinter import ttk, messagebox
 try:
     from .Order_Management import OrderManagement, Order, ExpressOrder, STATUS_FLOW
     from .C_storage import load_orders, save_orders
+    from .G_storage import load_customer_map
     from .theme import apply_theme
     from .Setting_management import load_settings
 except ImportError:
     from Order_Management import OrderManagement, Order, ExpressOrder, STATUS_FLOW
     from C_storage import load_orders, save_orders
+    from G_storage import load_customer_map
     from theme import apply_theme
     from Setting_management import load_settings 
 
@@ -35,7 +37,10 @@ class OrderPage(ttk.Frame):
 
 
     def refresh_data(self):
-        """Reload orders from CSV; main.py can call this when the page is opened."""
+        """Reload customers and orders when the page is opened."""
+        customer_map = load_customer_map()
+        self.customer_box["values"] = tuple(customer_map.keys())
+
         self.manager.clear()
         for order in load_orders():
             self.manager.add_order(order)
@@ -126,8 +131,13 @@ class OrderPage(ttk.Frame):
         row1 = ttk.Frame(self, padding=(20, 15, 20, 0))
         row1.pack(fill="x")
         ttk.Label(row1, text="Customer ID:").pack(side="left")
-        self.customer_entry = ttk.Entry(row1, width=12)
-        self.customer_entry.pack(side="left", padx=(5, 20))
+        self.customer_box = ttk.Combobox(
+            row1,
+            values=tuple(load_customer_map().keys()),
+            state="readonly",
+            width=12
+        )
+        self.customer_box.pack(side="left", padx=(5, 20))
         ttk.Label(row1, text="Weight (kg):").pack(side="left")
         self.weight_entry = ttk.Entry(row1, width=8)
         self.weight_entry.pack(side="left", padx=5)
@@ -162,16 +172,27 @@ class OrderPage(ttk.Frame):
         return f"O{highest + 1:03d}"                     # 3 位数，不够补 0
 
     def add_order(self):
-        customer_id = self.customer_entry.get().strip().upper()
+        customer_id = self.customer_box.get().strip().upper()
         weight_text = self.weight_entry.get().strip()
         services = []
         for name, var in self.service_vars.items():
             if var.get():                                # 有勾的才放进来
                 services.append(name)
 
+        customer_map = load_customer_map()
+        self.customer_box["values"] = tuple(customer_map.keys())
+
         if customer_id == "":
-            messagebox.showerror("Error", "Customer ID cannot be empty")
+            messagebox.showerror("Error", "Please select a customer.")
             return
+
+        if customer_id not in customer_map:
+            messagebox.showerror(
+                "Invalid Customer",
+                "The selected Customer ID does not exist. Please select a registered customer."
+            )
+            return
+
         try:
             weight_kg = float(weight_text)                  
         except ValueError:
@@ -201,7 +222,7 @@ class OrderPage(ttk.Frame):
         save_orders(self.manager.get_all())
         self.refresh_table()
 
-        self.customer_entry.delete(0, tk.END)            # 清空输入框
+        self.customer_box.set("")                       # 清空顾客选择
         self.weight_entry.delete(0, tk.END)
         for var in self.service_vars.values():
             var.set(False)                               # 取消所有勾选
