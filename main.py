@@ -34,7 +34,6 @@ class LaundryApp(tk.Tk):# Create a Class with parameter was tkinter.Tk . seem is
         self.notebook.bind("<<NotebookTabChanged>>", self.on_tab_changed)
         
         
-
         # Main heading
         self.title_label = tk.Label( #set self title name to tkinter.label function
             self,
@@ -42,7 +41,7 @@ class LaundryApp(tk.Tk):# Create a Class with parameter was tkinter.Tk . seem is
             font=("Arial", 22, "bold") #就...字体
         )
         self.title_label.pack(pady=30)#pady is size, I mean vertical interval       
-
+    
     def note(self):
         # Create Notebook
         self.notebook = ttk.Notebook(self)
@@ -67,11 +66,12 @@ class LaundryApp(tk.Tk):# Create a Class with parameter was tkinter.Tk . seem is
     def show_page(self, page):
         self.notebook.select(page)
 
-    def on_tab_changed(self, event):
-        if self.notebook.select() == str(self.dashboard):
-            self.dashboard.refresh_data()
     def on_tab_changed(self, event=None):
-        if self.notebook.select() == str(self.order):
+        selected = self.notebook.select()
+
+        if selected == str(self.dashboard):
+            self.dashboard.refresh_data()
+        elif selected == str(self.order):
             self.order.refresh_data()
 
 
