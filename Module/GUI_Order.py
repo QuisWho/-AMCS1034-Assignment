@@ -123,7 +123,7 @@ class OrderPage(ttk.Frame):
         ttk.Button(bar, text="Clear", command=self.clear_filter).pack(side="left")
 
     def clear_filter(self):
-        self.search_entry.delete(0, tk.END)           # 空格 2：清空输入框，之前用过
+        self.search_entry.delete(0, tk.END)           
         self.filter_box.current(0)
         self.refresh_table()
 
@@ -134,7 +134,7 @@ class OrderPage(ttk.Frame):
         self.customer_box = ttk.Combobox(
             row1,
             values=tuple(load_customer_map().keys()),
-            state="readonly",
+            state="readonly",#GPT说只能选择，不能随意输入
             width=12
         )
         self.customer_box.pack(side="left", padx=(5, 20))
@@ -172,7 +172,7 @@ class OrderPage(ttk.Frame):
         return f"O{highest + 1:03d}"                     # 3 位数，不够补 0
 
     def add_order(self):
-        customer_id = self.customer_box.get().strip().upper()
+        customer_id = self.customer_box.get().strip().upper()#for getting the customer id and make it upper case
         weight_text = self.weight_entry.get().strip()
         services = []
         for name, var in self.service_vars.items():

@@ -73,7 +73,7 @@ def load_customer_map(filename=DEFAULT_CUSTOMERS_FILE):
     """从 customers.csv 读取 {customer_id: {'name': ..., 'contact': ...}} 用于界面显示名字"""
     customer_map = {}
 
-    try:
+    try:#
         with open(filename, "r", newline="", encoding="utf-8") as file:
             reader = csv.DictReader(file)
             for row in reader:
