@@ -59,7 +59,7 @@ class OrderPage(ttk.Frame):
 
         for order in orders:
             if keyword not in order.get_customer_id():
-                continue                              # 不符合，跳到下一张
+                continue    # 不符合，跳到下一张
             self.table.insert("", "end", values=(
                 order.get_order_id(),
                 order.get_customer_id(),
@@ -80,7 +80,7 @@ class OrderPage(ttk.Frame):
         ttk.Button(bar, text="Update Status", style="Primary.TButton", command=self.update_status).pack(side="left", padx=5)
 
     def get_selected_id(self):
-        selected = self.table.selection()             # 被点选的那一行，没选就是空的
+        selected = self.table.selection()  # 被点选的那一行，没选就是空的
         if not selected:
             messagebox.showerror("Error", "Please select an order first")
             return None
@@ -144,14 +144,14 @@ class OrderPage(ttk.Frame):
 
         row2 = ttk.Frame(self, padding=(20, 10, 20, 0))
         row2.pack(fill="x")
-        self.service_vars = {}                      # 服务名字 -> 勾选状态
+        self.service_vars = {} # 服务名字 -> 勾选状态
         settings = load_settings()
 
         for service in settings:
             if service == "Express Fee":
                 continue
 
-            var = tk.BooleanVar()
+            var = tk.BooleanVar()#booleanVar() 用于存储布尔值，表示服务是否被选中
             self.service_vars[service] = var
             ttk.Checkbutton(
                 row2,
@@ -166,13 +166,13 @@ class OrderPage(ttk.Frame):
     def next_order_id(self):
         highest = 0
         for order in self.manager.get_all():
-            number = int(order.get_order_id()[1:])       # "O003" 去掉 O，变成 3
+            number = int(order.get_order_id()[1:]) # "O003" 去掉 O，变成 3
             if number > highest:
                 highest = number
-        return f"O{highest + 1:03d}"                     # 3 位数，不够补 0
+        return f"O{highest + 1:03d}"    # 3 位数，不够补 0
 
     def add_order(self):
-        customer_id = self.customer_box.get().strip().upper()#for getting the customer id and make it upper case
+        customer_id = self.customer_box.get().strip().upper()
         weight_text = self.weight_entry.get().strip()
         services = []
         for name, var in self.service_vars.items():
@@ -198,17 +198,11 @@ class OrderPage(ttk.Frame):
         except ValueError:
             messagebox.showerror("Error", "Weight must be a number")
             return
-        if weight_kg <= 0:
-            messagebox.showerror("Error","Weight must be greater than 0")
-            return
-        if weight_kg >= 500:
-            messagebox.showinfo("?","what do you mean greater than 500kg")
-            return
-        if not 0 < weight_kg:
-            messagebox.showerror("??","no nan.") 
+        if not (0 < weight_kg < 50):#if weight is not between 0 and 50kg, show error message
+            messagebox.showinfo("Error", "Weight must be between 0 and 50kg")
             return
         
-        if not services:                                 # 空的 list 就是没勾任何服务
+        if not services:    # 空的 list 就是没勾任何服务
             messagebox.showerror("Error", "Choose at least one service")
             return
 
@@ -222,10 +216,10 @@ class OrderPage(ttk.Frame):
         save_orders(self.manager.get_all())
         self.refresh_table()
 
-        self.customer_box.set("")                       # 清空顾客选择
+        self.customer_box.set("")  # 清空顾客选择
         self.weight_entry.delete(0, tk.END)
         for var in self.service_vars.values():
-            var.set(False)                               # 取消所有勾选
+            var.set(False)    # 取消所有勾选
         self.express_var.set(False)
 
 

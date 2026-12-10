@@ -28,6 +28,7 @@ class Order:
         self._services = list(services)
         self._status = status
 
+        # Set the date to now if not provided
         if date is None:
             self._date = datetime.now().strftime("%Y-%m-%d")
         else:
@@ -72,7 +73,8 @@ class Order:
 
         self._status = new_status
         return True
-
+    
+    # Cost calculation methods
     def get_cost_breakdown(self, prices=None):
         breakdown = []
 
@@ -111,7 +113,8 @@ class Order:
             "service_prices": json.dumps(self._service_prices)
         }
 
-    @classmethod#是一个类方法，cls是类本身，而不是实例对象。它可以通过类名直接调用，而不需要创建实例对象。它通常用于定义与类相关的操作，而不是与特定实例相关的操作。
+    # Restore an order from a dictionary (e.g., from CSV)
+    @classmethod
     def from_dict(cls, data):
         raw_services = data.get("services", "")
 
@@ -167,8 +170,8 @@ class Order:
             prices=prices
         )
 
-
-class ExpressOrder(Order):#是一个子类，继承了Order类的所有属性和方法，并且可以添加自己的属性和方法。它表示一种特殊类型的订单，即加急订单。
+# Subclass for Express Orders
+class ExpressOrder(Order):
     def __init__(
         self,
         order_id,
@@ -217,8 +220,8 @@ class ExpressOrder(Order):#是一个子类，继承了Order类的所有属性和
         data["express_fee"] = self._express_fee
         return data
 
-
-class OrderManagement:#is a class that manages a collection of orders. It provides methods to add, retrieve, and delete orders, as well as to search for orders by customer ID or status.
+# Order Management class to handle multiple orders
+class OrderManagement:
     def __init__(self):
         self._orders = []
 

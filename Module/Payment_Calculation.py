@@ -23,7 +23,7 @@ def process_payment(order_id: str, amount_due: float, amount_paid: float, method
 
     if amount_paid < amount_due:
         short = amount_due - amount_paid
-        raise ValueError(f"Insufficient amount. Still short RM {short:.2f}.")
+        raise ValueError(f"Insufficient amount.Remain balance RM {short:.2f}.")
 
     record = {
         "order_id": order_id,
