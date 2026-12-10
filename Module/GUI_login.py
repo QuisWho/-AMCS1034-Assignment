@@ -14,45 +14,150 @@ class LoginPage(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("LaundryCare - Login")
-        self.geometry("450x410")
+        self.geometry("520x650")
         self.resizable(False, False)
         apply_theme(self)
 
-        self.attempts = 0          # 已经输错几次
-        self.success = False       # 登录成功了吗（给 main.py 看的）
+        self.attempts = 0
+        self.success = False
 
-        frame = ttk.Frame(self, padding=30)
-        frame.pack(fill="both", expand=True)
+        # Background
+        self.configure(bg="#EEF3F8")
 
-        ttk.Label(frame, text="LaundryCare", font=("Segoe UI", 20, "bold")).pack(pady=(0, 20))
-        ttk.Label(frame, text="Username").pack(anchor="w")
-        self.user_entry = ttk.Entry(frame)
-        self.user_entry.pack(fill="x", pady=(2, 10))
-        ttk.Label(frame, text="Password").pack(anchor="w")
-        self.pass_entry = ttk.Entry(frame, show="*")       # 输入时显示 *
-        self.pass_entry.pack(fill="x", pady=(2, 15))
-        ttk.Button(frame, text="Login", command=self.check_login).pack(fill="x")
+        # Main container
+        main_frame = tk.Frame(
+            self,
+            bg="#EEF3F8"
+        )
+        main_frame.pack(fill="both", expand=True)
 
-        self.bind("<Return>", lambda event: self.check_login())   # 按 Enter 也能登录
-        self.user_entry.focus()                                    # 光标一开始在账号框
+        # Brand section
+        tk.Label(
+            main_frame,
+            text="LaundryCare",
+            font=("Segoe UI", 25, "bold"),
+            fg="#263B50",
+            bg="#EEF3F8"
+        ).pack(pady=(35, 5))
+
+        tk.Label(
+            main_frame,
+            text="LAUNDRY SERVICE MANAGEMENT SYSTEM",
+            font=("Segoe UI", 9),
+            fg="#8293A5",
+            bg="#EEF3F8"
+        ).pack(pady=(0, 20))
+
+        # Login Card
+        card = tk.Frame(
+            main_frame,
+            bg="white",
+            padx=35,
+            pady=30,
+            highlightbackground="#DCE4ED",
+            highlightthickness=1
+        )
+        card.pack(padx=45, fill="x")
+
+        tk.Label(
+            card,
+            text="Welcome Back",
+            font=("Segoe UI", 20, "bold"),
+            fg="#263B50",
+            bg="white"
+        ).pack(pady=(0, 5))
+
+        tk.Label(
+            card,
+            text="Please login to continue",
+            font=("Segoe UI", 10),
+            fg="#8293A5",
+            bg="white"
+        ).pack(pady=(0, 25))
+
+        # Username
+        tk.Label(
+            card,
+            text="Username",
+            font=("Segoe UI", 10, "bold"),
+            fg="#40546A",
+            bg="white"
+        ).pack(anchor="w")
+
+        self.user_entry = tk.Entry(
+            card,
+            font=("Segoe UI", 11),
+            relief="solid",
+            bd=1
+        )
+        self.user_entry.pack(fill="x", ipady=8, pady=(6, 18))
+
+        # Password
+        tk.Label(
+            card,
+            text="Password",
+            font=("Segoe UI", 10, "bold"),
+            fg="#40546A",
+            bg="white"
+        ).pack(anchor="w")
+
+        self.pass_entry = tk.Entry(
+            card,
+            font=("Segoe UI", 11),
+            show="*",
+            relief="solid",
+            bd=1
+        )
+        self.pass_entry.pack(fill="x", ipady=8, pady=(6, 25))
+
+        # Login Button
+        tk.Button(
+            card,
+            text="Login",
+            font=("Segoe UI", 11, "bold"),
+            fg="white",
+            bg="#3478D4",
+            activebackground="#2865B5",
+            activeforeground="white",
+            relief="flat",
+            cursor="hand2",
+            command=self.check_login
+        ).pack(fill="x", ipady=8)
+
+        # Footer
+        tk.Label(
+            main_frame,
+            text="STAFF ACCESS ONLY",
+            font=("Segoe UI", 9, "bold"),
+            fg="#8293A5",
+            bg="#EEF3F8"
+        ).pack(pady=25)
+
+        self.bind("<Return>", lambda event: self.check_login())
+        self.user_entry.focus()
 
     def check_login(self):
-        username = self.user_entry.get().strip()                 
+        username = self.user_entry.get().strip()
         password = self.pass_entry.get()
 
-        if username == USERNAME and password == PASSWORD: #账号和密码都要对
+        if username == USERNAME and password == PASSWORD:  # 账号和密码都要对
             self.success = True
-            self.destroy()                     # 关掉登录窗口
+            self.destroy()  # 关掉登录窗口
             return
 
         self.attempts += 1
-        left = MAX_ATTEMPTS - self.attempts      # 还剩几次机会
+        left = MAX_ATTEMPTS - self.attempts  # 还剩几次机会
         if left > 0:
-            messagebox.showerror("Login failed",
-                                 f"Wrong username or password. {left} attempt(s) left.")
+            messagebox.showerror(
+                "Login failed",
+                f"Wrong username or password. {left} attempt(s) left."
+            )
             self.pass_entry.delete(0, tk.END)  # 清掉密码
         else:
-            messagebox.showerror("Login failed", "Too many attempts. The program will close.")
+            messagebox.showerror(
+                "Login failed",
+                "Too many attempts. The program will close."
+            )
             self.destroy()
 class OrderPage(tk.Toplevel):          # tk.Tk 换成 tk.Toplevel（主窗口弹出的副窗口）
     def __init__(self, parent):        # 多收一个 parent，就是主页
