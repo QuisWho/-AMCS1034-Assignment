@@ -24,12 +24,7 @@ except ImportError:
     from Payment_Calculation import PAYMENT_METHODS, process_payment, load_payments
     from Setting_management import load_settings
 
-
-print("G_storage file:", G_storage.__file__)
-print("G_storage load_orders:", G_storage.load_orders)
-G_storage.load_orders()
-G_storage.load_order_objects()
-# 根本就没有这种代码D:
+#import这么多? 根本就没有这种代码D:
 try:
     from . import Service_Tracking as tracker 
 except ImportError:
