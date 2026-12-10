@@ -1,0 +1,10 @@
+order_type,order_id,customer_id,weight_kg,services,status,date,express_fee,service_prices
+Standard,O002,C002,3.5,Wash|Dry,Completed,2026-12-10,0.0,"{""Wash"": 6.0, ""Dry"": 3.0}"
+Standard,O003,C004,12.0,Dry Clean,Completed,2026-12-10,0.0,"{""Dry Clean"": 10.0}"
+Standard,O004,C007,21.0,Dry Clean,Completed,2026-12-10,0.0,"{""Dry Clean"": 10.0}"
+Standard,O005,C003,1.0,Wash,Pending,2026-12-10,0.0,"{""Wash"": 222.0}"
+Standard,O006,C009,499.0,Wash,Pending,2026-12-10,0.0,"{""Wash"": 222.0}"
+Standard,O007,C005,12.0,Wash,Pending,2026-12-10,0.0,"{""Wash"": 6.0}"
+Standard,O008,C007,12.0,Wash,Pending,2026-12-10,0.0,"{""Wash"": 12.0}"
+Standard,O009,C009,12.0,Wash,Pending,2026-12-10,0.0,"{""Wash"": 121.0}"
+Standard,O010,C003,2.0,Dry Clean,Pending,2026-12-10,0.0,"{""Dry Clean"": 10.0}"

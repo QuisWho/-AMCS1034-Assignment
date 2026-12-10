@@ -111,7 +111,7 @@ class Order:
             "service_prices": json.dumps(self._service_prices)
         }
 
-    @classmethod
+    @classmethod#是一个类方法，cls是类本身，而不是实例对象。它可以通过类名直接调用，而不需要创建实例对象。它通常用于定义与类相关的操作，而不是与特定实例相关的操作。
     def from_dict(cls, data):
         raw_services = data.get("services", "")
 
@@ -168,7 +168,7 @@ class Order:
         )
 
 
-class ExpressOrder(Order):
+class ExpressOrder(Order):#是一个子类，继承了Order类的所有属性和方法，并且可以添加自己的属性和方法。它表示一种特殊类型的订单，即加急订单。
     def __init__(
         self,
         order_id,
@@ -218,7 +218,7 @@ class ExpressOrder(Order):
         return data
 
 
-class OrderManagement:
+class OrderManagement:#is a class that manages a collection of orders. It provides methods to add, retrieve, and delete orders, as well as to search for orders by customer ID or status.
     def __init__(self):
         self._orders = []
 

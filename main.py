@@ -17,7 +17,7 @@ from Module.GUI_Customer import CustomerPage
 from Module.GUI_Order import OrderPage
 from Module.GUI_Tracking import TrackingPage
 from Module.GUI_setting import SettingsPage
-
+from Module.Summary_Report import SummaryPage  
 
 
 class LaundryApp(tk.Tk):# Create a Class with parameter was tkinter.Tk . seem is inheritance
@@ -53,6 +53,7 @@ class LaundryApp(tk.Tk):# Create a Class with parameter was tkinter.Tk . seem is
         self.order = OrderPage(self.notebook)   
         self.tracking = TrackingPage(self.notebook)
         self.settings = SettingsPage(self.notebook)
+        self.summary = SummaryPage(self.notebook)
 
 
         # Add Pages to Notebook
@@ -61,6 +62,7 @@ class LaundryApp(tk.Tk):# Create a Class with parameter was tkinter.Tk . seem is
         self.notebook.add(self.order, text="Order")
         self.notebook.add(self.tracking, text="Tracking")
         self.notebook.add(self.settings, text="Settings")
+        self.notebook.add(self.summary, text="Summary")
         #add to notebook, which is the tab, and the text is the name of the tab. so it will show in the top of the window.
 
     def show_page(self, page):
@@ -73,6 +75,10 @@ class LaundryApp(tk.Tk):# Create a Class with parameter was tkinter.Tk . seem is
             self.dashboard.refresh_data()
         elif selected == str(self.order):
             self.order.refresh_data()
+        elif selected == str(self.tracking):
+            self.tracking.refresh_data()
+        elif selected == str(self.summary):
+            self.summary.refresh_data()
 
 
 if __name__ == "__main__":

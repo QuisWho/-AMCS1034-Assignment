@@ -2,11 +2,12 @@
 import csv
 from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parent.parent
 try:
     from .Order_Management import Order, OrderManagement
 except ImportError:
     from Order_Management import Order, OrderManagement
+
+BASE_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_ORDERS_FILE = BASE_DIR / "orders.csv"
 
 FIELDS = [
@@ -22,7 +23,7 @@ FIELDS = [
 ]
 
 
-def save_orders(orders, filename="orders.csv"):
+def save_orders(orders, filename=DEFAULT_ORDERS_FILE):
     with open(
         filename, "w",
         newline="",
@@ -36,7 +37,7 @@ def save_orders(orders, filename="orders.csv"):
             writer.writerow(order.to_dict())
 
 
-def load_orders(filename="orders.csv"):
+def load_orders(filename=DEFAULT_ORDERS_FILE):
     orders = []
 
     try:

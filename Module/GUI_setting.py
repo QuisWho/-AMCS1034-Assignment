@@ -26,14 +26,15 @@ class SettingsPage(ttk.Frame):
         ).pack(anchor="w", pady=(0, 20))
 
         # Price settings
-        price_frame = ttk.LabelFrame(
+        self.price_frame = ttk.LabelFrame(
             self,
             text="Service Pricing (RM)",
             padding=15
         )
-        price_frame.pack(fill="x", padx=10)
+        self.price_frame.pack(fill="x", padx=10)
 
-        self.load_form(price_frame)
+        self.load_form(self.price_frame)
+
 
         # Buttons
         button_frame = ttk.Frame(self)
@@ -64,29 +65,17 @@ class SettingsPage(ttk.Frame):
 
             entry = ttk.Entry(parent, width=15)
             entry.insert(0, str(price))
-            entry.grid(row=row, column=1, sticky="w", pady=8)
+            entry.grid(row=row, column=1, sticky="w", pady=8)#grid 是 Tkinter 中的一个布局管理器，用于将小部件放置在网格中。通过调用 entry.grid(...),将输入框放置在指定的行和列上，并设置对齐方式和间距。
 
             self.price_entries[name] = entry
 
     def refresh_data(self):
-        for entry in self.price_entries.values():
-            entry.master.destroy()
+        for widget in self.price_frame.winfo_children():
+            widget.destroy()
 
         self.price_entries.clear()
 
-        # Rebuild the price fields
-        for widget in self.winfo_children():
-            if isinstance(widget, ttk.LabelFrame):
-                widget.destroy()
-
-        price_frame = ttk.LabelFrame(
-            self,
-            text="Service Pricing (RM)",
-            padding=15
-        )
-        price_frame.pack(fill="x", padx=10)
-
-        self.load_form(price_frame)
+        self.load_form(self.price_frame)
 
     def save_changes(self):
         settings = {}

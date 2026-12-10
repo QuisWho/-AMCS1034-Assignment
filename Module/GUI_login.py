@@ -5,7 +5,7 @@ try:
 except ImportError:
     from theme import apply_theme
 
-USERNAME = "admin"                 # 假账号，别放真密码
+USERNAME = "admin"       
 PASSWORD = "1234"
 MAX_ATTEMPTS = 3
 

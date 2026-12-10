@@ -8,7 +8,7 @@ except ImportError:
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_CUSTOMERS_FILE = BASE_DIR / "customers.csv"
-DEFAULT_ORDERS_FILE = "orders.csv"
+DEFAULT_ORDERS_FILE = BASE_DIR / "orders.csv"  # 为了方便管理，使用相对路径
 
 FIELDNAMES = [
     "order_type",
@@ -19,6 +19,7 @@ FIELDNAMES = [
     "status",
     "date",
     "express_fee",
+    "service_prices"
 ]
 
 

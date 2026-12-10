@@ -90,7 +90,7 @@ class SummaryPage(ttk.Frame):
         self.refresh_data()
 
     def refresh_data(self):
-        """重新读取 CSV，统一重算所有统计卡片和两张明细表"""
+        """重新读取 CSV,统一重算所有统计卡片和两张明细表"""
         customers = G_storage.load_customer_map()
         orders = G_storage.load_order_objects()
         payments = load_payments()

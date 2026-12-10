@@ -24,13 +24,14 @@ except ImportError:
     from Payment_Calculation import PAYMENT_METHODS, process_payment, load_payments
     from Setting_management import load_settings
 
+
 print("G_storage file:", G_storage.__file__)
 print("G_storage load_orders:", G_storage.load_orders)
 G_storage.load_orders()
 G_storage.load_order_objects()
 # 根本就没有这种代码D:
 try:
-    from . import Service_Tracking as tracker
+    from . import Service_Tracking as tracker 
 except ImportError:
     try:
         import Service_Tracking as tracker
@@ -154,18 +155,7 @@ class TrackingPage(ttk.Frame):
         self.refresh_data()
 
     def refresh_data(self):
-        import os
-
-        print("\n--- DEBUG ---")
-        print("G_storage:", G_storage.__file__)
-        print("CWD:", os.getcwd())
-        print("G_storage path:", os.path.abspath(G_storage.DEFAULT_ORDERS_FILE))
-
-        with open(G_storage.DEFAULT_ORDERS_FILE, "r", encoding="utf-8") as f:
-            print("CSV first line:", repr(f.readline()))
-
-        print("Raw orders:", G_storage.load_orders())
-
+        """刷新订单数据和表格显示"""
         # 原本的刷新逻辑
         self.customer_map = G_storage.load_customer_map()
         self.manager.clear()
@@ -330,6 +320,7 @@ class TrackingPage(ttk.Frame):
                 return
 
             method_var = tk.StringVar(value=PAYMENT_METHODS[0])
+            #tk.StringVar 是 Tkinter 中的一个变量类，用于在 GUI 中存储和跟踪字符串值。它允许你创建一个可变的字符串变量，并且可以与 Tkinter 小部件（如 Entry、Label、Combobox 等）绑定，从而实现数据的动态更新和交互
             paid_var = tk.StringVar(value=f"{amount_due:.2f}")
 
             row1 = ttk.Frame(section)
