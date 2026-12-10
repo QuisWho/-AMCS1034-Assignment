@@ -33,6 +33,7 @@ class LaundryApp(tk.Tk):# Create a Class with parameter was tkinter.Tk . seem is
         self.note()
         self.notebook.bind("<<NotebookTabChanged>>", self.on_tab_changed)
         
+        
 
         # Main heading
         self.title_label = tk.Label( #set self title name to tkinter.label function
@@ -69,6 +70,9 @@ class LaundryApp(tk.Tk):# Create a Class with parameter was tkinter.Tk . seem is
     def on_tab_changed(self, event):
         if self.notebook.select() == str(self.dashboard):
             self.dashboard.refresh_data()
+    def on_tab_changed(self, event=None):
+        if self.notebook.select() == str(self.order):
+            self.order.refresh_data()
 
 
 if __name__ == "__main__":

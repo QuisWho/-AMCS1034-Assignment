@@ -5,11 +5,12 @@ try:
     from .theme import apply_theme
     from .C_storage import load_orders
     from .G_storage import load_customer_map
+    from .Payment_Calculation import load_payments
 except ImportError:
     from theme import apply_theme
     from C_storage import load_orders
     from G_storage import load_customer_map
-
+    from Payment_Calculation import load_payments
 
 HIDECOLOUR = "#95A4B8"
 
@@ -24,6 +25,7 @@ class DashboardPage(ttk.Frame):
         self.pending_var = tk.StringVar(value=0)
         self.completed_var = tk.StringVar(value=0)
         self.customer_var = tk.StringVar(value=0)
+        self.revenue_var = tk.StringVar(value="RM 0.00")
 
         self.Page()
         self.refresh_data()
@@ -59,8 +61,10 @@ class DashboardPage(ttk.Frame):
         ccard.pack(side="left", expand=True, fill="both")
         dcard = ttk.Frame(card)
         dcard.pack(side="left", expand=True, fill="both")
+        rcard = ttk.Frame(card)
+        rcard.pack(side="left", expand=True, fill="both")
 
-        # 4. Three Statistics Cards
+        # 4. Statistics Cards
         ttk.Label(
             tcard,
             text=("Total Orders:"),
@@ -109,6 +113,19 @@ class DashboardPage(ttk.Frame):
         ttk.Label(
             dcard,
             textvariable=self.customer_var,
+            font=("Segoe UI",22,'bold'),
+            style="Card.TLabel"
+        ).pack(pady=5)
+
+        ttk.Label(
+            rcard,
+            text="Total Revenue:",
+            font=("Segoe UI",12,'bold'),
+            style="Card.TLabel"
+        ).pack(pady=5)
+        ttk.Label(
+            rcard,
+            textvariable=self.revenue_var,
             font=("Segoe UI",22,'bold'),
             style="Card.TLabel"
         ).pack(pady=5)
@@ -171,6 +188,14 @@ class DashboardPage(ttk.Frame):
         self.total_orders_var.set(str(total_orders))
         self.pending_var.set(str(pending))
         self.completed_var.set(str(completed))
+
+        payments = load_payments()
+        total_revenue = sum(
+            float(payment["amount_due"])
+            for payment in payments.values()
+        )
+
+        self.revenue_var.set(f"RM {total_revenue:.2f}")
 
 
 

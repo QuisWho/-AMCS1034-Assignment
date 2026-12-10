@@ -8,6 +8,9 @@ FIELDNAMES = ["order_id", "amount_due", "amount_paid", "change", "method", "paid
 
 
 def process_payment(order_id: str, amount_due: float, amount_paid: float, method: str) -> dict:
+    if is_paid(order_id):
+        raise ValueError(f"Order {order_id} has already been paid.")
+    
     """校验收款金额、计算找零并写入 payments.csv。"""
     if method not in PAYMENT_METHODS:
         raise ValueError(f"Unsupported payment method: {method}")

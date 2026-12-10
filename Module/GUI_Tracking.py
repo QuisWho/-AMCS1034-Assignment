@@ -12,14 +12,14 @@ except Exception:
 try:
     from .theme import apply_theme
     from .Order_Management import OrderManagement, STATUS_FLOW
-    from .C_storage import save_orders
+    from . import C_storage
     from . import G_storage
     from .Payment_Calculation import PAYMENT_METHODS, process_payment, load_payments
     from .Setting_management import load_settings
 except ImportError:
     from theme import apply_theme
     from Order_Management import OrderManagement, STATUS_FLOW
-    from C_storage import save_orders
+    from C_storage import save_orders,load_orders
     import G_storage
     from Payment_Calculation import PAYMENT_METHODS, process_payment, load_payments
     from Setting_management import load_settings
@@ -170,7 +170,7 @@ class TrackingPage(ttk.Frame):
         self.customer_map = G_storage.load_customer_map()
         self.manager.clear()
 
-        for order in G_storage.load_order_objects():
+        for order in C_storage.load_orders():
             self.manager.add_order(order)
 
         self.populate_table()
@@ -257,7 +257,7 @@ class TrackingPage(ttk.Frame):
 
         if tracker.advance_order_status(order):
             try:
-                save_orders(self.manager.get_all())
+                C_storage.save_orders(self.manager.get_all())
             except OSError as error:
                 messagebox.showerror("File Error", f"Could not save changes:\n{error}")
                 return
