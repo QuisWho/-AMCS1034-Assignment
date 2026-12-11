@@ -166,7 +166,7 @@ class TrackingPage(ttk.Frame):
             return f"{customer_id} - {info['name']}"
         return customer_id
 
-    def populate_table(self):
+    def populate_table(self):#这个函数就是刷新表格的内容
         """根据当前筛选条件刷新表格内容"""
         for item in self.tree.get_children():
             self.tree.delete(item)
@@ -282,13 +282,13 @@ class TrackingPage(ttk.Frame):
             f"Total Payable: RM {total:.2f}",
         )
 
-    def download_receipt(self, order, payment_record, dialog_parent):
+    def download_receipt(self, order, payment_record, dialog_parent):#看起来是个下载小票的函数
         """Save a text receipt for a successfully paid order."""
         order_id = order.get_order_id()
         customer = self.customer_map.get(order.get_customer_id(), {})
         customer_name = customer.get("name", "N/A")
 
-        lines = [
+        lines = [#小票内容
             "=" * 40,
             "          LAUNDRY SERVICE",
             "               RECEIPT",
@@ -306,10 +306,10 @@ class TrackingPage(ttk.Frame):
             "Services:",
         ]
 
-        for label, amount in order.get_cost_breakdown():
+        for label, amount in order.get_cost_breakdown():#嗯， 还是小票内容
             lines.append(f"  {label}: RM {amount:.2f}")
 
-        lines.extend([
+        lines.extend([#是的 这就是小票内容
             "-" * 40,
             f"Amount Due:      RM {payment_record['amount_due']}",
             f"Amount Paid:     RM {payment_record['amount_paid']}",
@@ -321,7 +321,7 @@ class TrackingPage(ttk.Frame):
             "=" * 40,
         ])
 
-        file_path = filedialog.asksaveasfilename(
+        file_path = filedialog.asksaveasfilename(#弹出保存文件对话框
             parent=dialog_parent,
             title="Save Receipt",
             initialfile=f"Receipt_{order_id}.txt",
@@ -329,7 +329,7 @@ class TrackingPage(ttk.Frame):
             filetypes=[("Text files", "*.txt")],
         )
 
-        if not file_path:
+        if not file_path:# 用户取消保存
             return
 
         try:
@@ -356,7 +356,7 @@ class TrackingPage(ttk.Frame):
         section = ttk.LabelFrame(parent, text="Payment", padding=10)
         section.pack(fill="x", pady=(14, 0))
 
-        def render():
+        def render():#是的，这个函数就是先清空，再根据订单状态显示不同的内容
             for w in section.winfo_children():
                 w.destroy()
 
@@ -369,7 +369,7 @@ class TrackingPage(ttk.Frame):
                 ).pack(anchor="w")
                 return
 
-            record = load_payments().get(order_id)
+            record = load_payments().get(order_id)#很长，但其实就是去找这个订单的付款记录
             if record:
                 ttk.Label(
                     section,
