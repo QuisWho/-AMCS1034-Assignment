@@ -13,6 +13,8 @@ COLORS = {
     "muted": "#64748B",
     "border": "#CBD5E1",
     "selected": "#DBEAFE",
+    "red": "#DC2626",
+    "red_active":"#801616"
 }
 
 
@@ -146,3 +148,20 @@ def apply_theme(root):
     foreground=COLORS["blue"],
     bordercolor=COLORS["border"]
     )
+
+    style.configure(
+    "Delete.TButton",
+    font=("Segoe UI", 11, "bold"),
+    padding=(15, 12),
+    background=COLORS["red"],
+    foreground=COLORS["white"],
+    bordercolor=COLORS["red"]
+    )
+    style.map(
+        "Delete.TButton",
+        background=[
+            ("pressed", COLORS["red_active"]),
+            ("active",COLORS["red_active"])
+        ],
+        foreground=[("disabled", "#CBD5E1")]
+           )

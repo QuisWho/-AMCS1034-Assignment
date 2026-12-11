@@ -4,6 +4,10 @@ from tkinter import ttk, messagebox
 import csv
 from pathlib import Path
 
+try:
+    from .theme import apply_theme
+except ImportError:
+    from theme import apply_theme
 
 # Store customers.csv in the project root folder
 DATA_FILE = Path(__file__).resolve().parent.parent / "customers.csv"
@@ -18,6 +22,7 @@ class CustomerPage(ttk.Frame):
         self.selected_customer_id = None
         self.next_customer_id = 1
 
+        apply_theme(self.winfo_toplevel())
         self.configure(style="Page.TFrame")
         self.setup_style()
         self.create_header()
@@ -238,6 +243,7 @@ class CustomerPage(ttk.Frame):
         ttk.Button(
             form_card,
             text="Delete Selected",
+            style="Delete.TButton",
             command=self.delete_customer
         ).pack(fill="x", pady=4)
 
