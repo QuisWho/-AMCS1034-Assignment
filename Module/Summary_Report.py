@@ -45,7 +45,7 @@ class SummaryPage(ttk.Frame):
             ("customers", "Total Customers"),
             ("orders", "Total Orders"),
             ("billed", "Total Billed (RM)"),
-            ("collected", "Collected / Unpaid"),
+            ("collected", "Payment Summary"),
         ]
         for i, (key, label) in enumerate(cards):
             cards_frame.columnconfigure(i, weight=1)
@@ -54,7 +54,28 @@ class SummaryPage(ttk.Frame):
 
             var = tk.StringVar(value="-")
             self.card_vars[key] = var
-            ttk.Label(box, textvariable=var, font=("Segoe UI", 13, "bold")).pack(anchor="w")
+            if key == "collected":
+                unpaid_var = tk.StringVar(value="-")
+                self.unpaid_var = unpaid_var
+                for row, (label, value_var, color) in enumerate((
+                    ("Collected", var, "#15803D"),
+                    ("Unpaid", unpaid_var, "#DC2626"),
+                )):
+                    ttk.Label(
+                        box,
+                        text=label,
+                        foreground=color,
+                        font=("Segoe UI", 10, "bold")
+                    ).grid(row=row, column=0, sticky="w", pady=2)
+                    ttk.Label(
+                        box,
+                        textvariable=value_var,
+                        foreground=color,
+                        font=("Segoe UI", 11, "bold")
+                    ).grid(row=row, column=1, sticky="e", padx=(8, 0), pady=2)
+                box.columnconfigure(1, weight=1)
+            else:
+                ttk.Label(box, textvariable=var, font=("Segoe UI", 13, "bold")).pack(anchor="w")
 
         # --- 第二排：左右两个明细表格（订单状态 & 服务热度） ---
         tables_frame = ttk.Frame(self)
@@ -125,7 +146,8 @@ class SummaryPage(ttk.Frame):
         self.card_vars["customers"].set(str(len(customers)))
         self.card_vars["orders"].set(str(len(orders)))
         self.card_vars["billed"].set(f"RM {total_billed:.2f}")
-        self.card_vars["collected"].set(f"RM {total_collected:.2f} / RM {unpaid:.2f}")
+        self.card_vars["collected"].set(f"RM {total_collected:.2f}")
+        self.unpaid_var.set(f"RM {unpaid:.2f}")
 
         # 4. 更新左右两张表
         for tree in (self.status_tree, self.service_tree):
