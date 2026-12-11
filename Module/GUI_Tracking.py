@@ -282,11 +282,11 @@ class TrackingPage(ttk.Frame):
             f"Total Payable: RM {total:.2f}",
         )
 
-    def download_receipt(self, order, payment_record, dialog_parent):#看起来是个下载小票的函数
+    def download_receipt(self, order, payment_record, dialog_parent):
         """Save a text receipt for a successfully paid order."""
         order_id = order.get_order_id()
         customer = self.customer_map.get(order.get_customer_id(), {})
-        customer_name = customer.get("name", "N/A")
+        customer_name = customer.get("name", "N/A")#这是获取客户姓名，如果没有就显示"N/A"
 
         lines = [#小票内容
             "=" * 40,
@@ -334,18 +334,18 @@ class TrackingPage(ttk.Frame):
 
         try:
             with open(file_path, "w", encoding="utf-8") as file:
-                file.write("\\n".join(lines))
+                file.write("\n".join(lines))#这是将小票内容写入文件
         except OSError as error:
             messagebox.showerror(
                 "Save Error",
-                f"Could not save receipt:\\n{error}",
-                parent=dialog_parent,
+                f"Could not save receipt:\n{error}",
+                parent=dialog_parent,#这是将错误信息显示在弹窗上
             )
             return
 
         messagebox.showinfo(
             "Receipt Saved",
-            f"Receipt saved successfully:\\n{file_path}",
+            f"Receipt saved successfully:\n{file_path}",
             parent=dialog_parent,
         )
 
